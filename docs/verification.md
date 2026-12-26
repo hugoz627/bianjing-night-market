@@ -1,3 +1,5 @@
+> 本文是 915c728 的历史验收记录。人物重做后的数据见[本轮验证](people/verification.md)，图片见[同镜对照](../compare.html)。
+
 # 州桥与大相国寺离线验收
 
 2026 年 12 月 26 日，代码版本 `43b319b`，对照版本 `9c5affd`。本机 macOS 26.7.4，Apple M3 Pro，Chrome 159.0.8154.113，ANGLE Metal，Playwright 1.61.1。浏览器检查均以断网上下文直开生产 HTML，未使用本地服务器。复验命令见 [README](../README.md)。

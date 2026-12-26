@@ -2,15 +2,21 @@
 
 **双击 [index.html](index.html) 进入夏夜州桥，双击 [lantern.html](lantern.html) 进入正月十六的大相国寺。** 两个文件可以各自独立运行。放在同一目录时，点左上角的场景名可以互切，每次切换从新场景入口开始。使用支持 WebGL 2 的浏览器。页面内含脚本和渲染资源，无需安装依赖、启动服务或连接网络。只在主动打开复原说明里的参考链接时访问外部网站。
 
-![从州桥东栏向南望去，可见左侧石壁和前方街市](docs/images/bridge.jpg)
+**双击 [compare.html](compare.html) 比较人物。** 可并排查看、滑动对照或逐帧看 [五段漫游实录](compare.html#motion)。图集需要相邻的 `docs/people/` 目录。两份漫游入口仍可单独复制。参看[模型与许可](docs/people/model.md)及[人物版验证记录](docs/people/verification.md)。
+
+本轮只重做两场原有角色。走到掌勺人面前，能看到眼睑、鼻翼、耳廓和下颌随转头一起运动。接碗时留意指节、掌根及收拢的袖口。山门前的提灯人、街口擦肩的老人、挑夫和台上艺人都使用这套连续头颈、掌指和袖面，人物数、场景布局与漫游视角沿用原版。
+
+[掌勺人正面](docs/people/current/front.jpg) · [四分之三](docs/people/current/angle.jpg) · [侧面](docs/people/current/profile.jpg) · [接碗的手](docs/people/current/hands.jpg) · [街口](docs/people/current/street.jpg) · [提灯人](docs/people/current/lantern.jpg) · [鼓手](docs/people/current/drum.jpg)
+
+![从州桥东栏向南望去，可见左侧石壁和前方街市](docs/people/current/bridge.jpg)
 
 从汴河上低平的石桥起步。沿东栏转向东北，可看到北岸石刻。走到南岸向东折几步，回身能看清桥下的石柱和北岸双阙。再往南，左手是街东各铺，水饭摊前能看见木勺、青白瓷碗和灶火。过张家酒店后，第一条支巷通到王楼北侧。
 
-导览选「掌勺人」看勺子从汤面抬起，再选「摊旁让位」看顾客接碗离开，每轮约 14 秒。「笼屉出蒸」在王楼外，「肉饼案前」能看刀落案板。从支巷进出时留意迎面挑担的人。看[实机对照与四组动作序列](docs/evidence.html)，可点图看原尺寸，也可按取样间隔播放。
+导览选「掌勺人」看勺子从汤面抬起，再选「摊旁让位」看顾客接碗离开，每轮约 14 秒。「笼屉出蒸」在王楼外，「肉饼案前」能看刀落案板。从支巷进出时留意迎面挑担的人。本轮可看[递碗与让位](compare.html#motion)。上轮的[场景图集及四组动作序列](docs/evidence.html)按原样保留作历史参考。
 
 ## 汴京 · 大相国寺元宵庙会
 
-![三门前的青伞小灯与提灯人群](docs/images/gate.jpg)
+![三门前的青伞小灯与提灯人群](docs/people/current/gate.jpg)
 
 从寺前灯市向北走，青伞在左侧。穿门后沿中间人群的空隙走到乐棚，能从侧面绕到鼓手身后。上十级石阶回望，台基高 1.60 米。殿身两侧可绕到后阶，再下十级就到水灯池。经东塔院回东廊，或沿西塔院返回西廊。主殿、塔与阁只开放外部。导览可直接落在各处。
 
@@ -20,6 +26,8 @@
 | 近看百戏 | 重开约 18 秒的抛彩节目。先揖礼，随后三球抛接、变速高抛，鼓手和看客随之响应，收势后循环 |
 | 东廊、西廊诗灯 | 点亮相邻的一对透字诗牌，屏幕同时显示联句 |
 | 阁前水灯 | 放一盏莲灯，看它沿池面漂行。可连续放灯，同时至多六盏 |
+
+以下为上轮 `915c728` 的场景存档，人物为旧版本。
 
 [近看打旋罗](docs/images/spinner.jpg) · [乐棚与人群](docs/images/stage.jpg) · [登阶回望](docs/images/terrace.jpg) · [两廊诗牌灯](docs/images/gallery.jpg) · [绢面梅花](docs/images/silk.jpg) · [塔院](docs/images/pagoda.jpg) · [水灯](docs/images/lotus.jpg) · [手机模拟](docs/images/lantern-mobile.jpg)
 
@@ -40,6 +48,8 @@
 | 看坐标、里程、调画质、切换地点 | 打开导览 | 打开导览 |
 
 州桥导览有 21 个落脚点，前 12 个沿用旧坐标。庙会另有 19 个。选「桥心南行」再向前走即可沿中线过桥，一路到南界。切换地点或复位会清零里程。画面卡顿时把导览中的画质调为流畅，想近看瓦垄、摊物时可调为精细。在导览中勾选「本地环境声」，可听到按方位与距离变化的水声、脚步、碗盏或掌声。默认关闭，换页后重置。图形环境不支持时，请确认浏览器支持 WebGL 2 且已启用硬件加速。
+
+以下为上轮 `915c728` 的街区存档，人物为旧版本。
 
 [桥头回望](docs/images/quay.jpg) · [沿河石刻](docs/images/relief.jpg) · [市集人视](docs/images/street.jpg) · [水饭摊](docs/images/rice.jpg) · [张家酒店](docs/images/tavern.jpg) · [王楼](docs/images/buns.jpg) · [支巷](docs/images/alley.jpg) · [手机模拟首屏](docs/images/portrait.jpg) · [手机模拟看摊](docs/images/portrait-stall.jpg)
 
@@ -73,7 +83,7 @@
 | 街与巷 | 主街店面间距约 18，临河路约宽 5，岸路东西可走到 x = ±34。两条横巷中心 z = 43、95，宽约 4。南界 z = 132 |
 | 街东门面 | x = 9，六处依文献次序取 z = 21、29、49、57、73、89。间距和各摊坐标均无原址实测依据 |
 | 房屋与摊架 | 单铺面宽约 8、深约 6，底层檐约 3.2，门洞高约 2.5，窗台约 0.9。标准摊案宽 2.61、深约 0.78、台面高约 0.86，棚前约 2.48 |
-| 行人 | 眼高 1.60，平路全速 1.45 米/秒，碰撞半径 0.26。模型站姿连冠帽实测约 1.65–1.79 米，服装与五官作风格化处理 |
+| 行人 | 眼高 1.60，平路全速 1.45 米/秒，碰撞半径 0.26。模型站姿连冠帽实测约 1.64–1.77 米，服装与五官作风格化处理 |
 
 在「桥心南行」按住 W，正常帧率下 10 秒约走 14.5 米。导览显示 x、z 与实际里程。z 从 12 增至 132 即走完桥南 120 米，约需 83 秒。检查模型可看 [坐标和行走参数](src/walk.js)、[桥与岸壁](src/river.js)、[建筑](src/buildings.js)、[摊位](src/market.js) 与 [人物](src/people.js)。相机距脚下路面 1.60 米，台阶按坡度连续升降，街面铺装、檐下净高和器具都按世界单位定位。
 
@@ -95,12 +105,16 @@ npm run check:crowd
 npm run check:browser
 npm run check:trip
 npm run check:tour
+npm run check:frames
+node checks/compare.mjs
 ```
 
-模型检查会计算人物的三维包围盒、初始重叠与导览点可达性。浏览器检查从文件直接加载离线构建，操作实际按钮、键鼠与模拟触点。完整往返约需 3 分多钟。`npm run capture` 会从浏览器重新截取并覆盖 `docs/images/` 的双场景实机示例与 `docs/motion/` 内连续时间序列。`npm run check:tour` 记录连续行走帧间隔到 `docs/performance.json`。另见[原版计划](docs/plan.md)、[升级开工记录](docs/upgrade-plan.md)和[验收记录](docs/verification.md)。
+模型检查会计算人物的三维包围盒、初始重叠与导览点可达性。浏览器检查从文件直接加载离线构建，操作实际按钮、键鼠与模拟触点。完整往返约需 3 分多钟。本次 `npm run capture` 会重拍 `docs/people/current/` 同镜对照和 `docs/people/live/` 运行序列。前版、历史图集及性能文件不随之覆盖。要另存对照，用 `DEST=/tmp/people-old node checks/portraits.mjs --old`，需要本地 Git 保留 `915c728`。
+
+`npm run check:tour` 把行走测试写到 `docs/people/tour.json`，`npm run check:frames` 单列回调间隔和回调耗时。详见[本轮测试口径与原始记录](docs/people/verification.md)。历史文档包括[原版计划](docs/plan.md)、[上轮升级开工记录](docs/upgrade-plan.md)和[上轮验收记录](docs/verification.md)。
 
 ## 资源与许可
 
-建筑、人物、食摊、石壁纹样、叶片、天空与水面均由项目代码在本地生成。招牌使用系统已有中文字体绘制，不分发字体文件。示例图来自实际浏览器渲染。环境音用浏览器 Web Audio 在本机生成短噪声，没有录音采样、音乐或远程音源。
+人物头颈和掌指由 MakeHuman hm08 的七项 CC0 核心数据裁剪并重新绑定。详见[每项来源、固定版本、处理步骤和许可](docs/people/model.md)。人物衣冠、建筑、食摊、石壁纹样、叶片、天空与水面均由项目代码在本地生成。招牌使用系统已有中文字体绘制，不分发字体文件。示例图来自实际浏览器渲染。环境音用浏览器 Web Audio 在本机生成短噪声，没有录音采样、音乐或远程音源。
 
 运行页内嵌 Three.js 0.186.1，保留了 [MIT 许可全文及署名](docs/three-LICENSE.txt)。开发依赖 esbuild 0.28.1（MIT）和 Playwright 1.61.1（Apache-2.0）只用于构建与检查，未打包进运行页。版本、来源及完整性校验值见 [package-lock.json](package-lock.json)。项目自身尚未指定开源许可证。
