@@ -9,7 +9,8 @@
     "check:browser": "node checks/browser.mjs",
     "check:trip": "node checks/browser.mjs --trip",
     "check:model": "node checks/audit.mjs",
-    "capture": "node checks/tour.mjs --capture",
+    "capture": "node checks/portraits.mjs && node checks/people-motion.mjs",
+    "check:frames": "node checks/frame-time.mjs",
     "check:crowd": "node checks/crowd.mjs",
     "check:tour": "node checks/tour.mjs"
   },

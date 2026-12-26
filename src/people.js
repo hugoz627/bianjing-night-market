@@ -19,7 +19,10 @@ import {
   texture,
 } from './model.js'
 import { dark, timber } from './buildings.js'
-import { portrait, clothes, drape, hand, shoe, sleeve, mix } from './figure.js'
+import { clothes, drape, shoe, mix } from './figure.js'
+import { portrait, palm, gripType, bindNeck } from './anatomy.js'
+import { sleeve, bendSleeve } from './tailor.js'
+import { detailMesh, reduceMesh } from './detail.js'
 import { surface } from './render.js'
 import { free } from './walk.js'
 export const actors = []
@@ -73,8 +76,16 @@ const festive = [
   0x88414d, 0x207573, 0x476787, 0xca7044, 0x688373, 0xbe8355, 0x61517e,
   0xb54936,
 ]
-function outfit(id, festival, cook, porter) {
-  const key = [id, festival, cook, porter].join('/')
+function outfit(id, festival, cook, porter, action, lamp, variant) {
+  const key = [
+    id,
+    festival,
+    cook,
+    porter,
+    gripType(action, 1, lamp, porter),
+    gripType(action, -1, lamp, porter),
+    variant,
+  ].join('/')
   if (frames.has(key)) return frames.get(key).clone()
   const woman = !porter && [1, 3, 5, 6, 10, 13].includes(id),
     old = id === 2 || id === 6 || id === 9
@@ -102,25 +113,15 @@ function outfit(id, festival, cook, porter) {
       woman,
       festival,
     )
-    cyl(0, 1.445, -0.011, 0.055, 0.127, skin, 0.048, 11)
-    // 里衣及领口处露出的颈窝。
-    ball(0, 1.404, 0.057, 0.063, 0.038, 0.044, skin, 11)
-    drape(
-      [
-        [1.391, 0.077, 0.092],
-        [1.417, 0.078, 0.08],
-        [1.436, 0.068, 0.073],
-        [1.434, 0.058, 0.065],
-      ],
-      trim,
-      24,
-    )
   })
-  part('face', 0, 1.524, 0.005, () => portrait(id, woman, skin, cap, old))
+  part('face', 0, 1.524, 0.005, (g) =>
+    portrait(g, id, woman, skin, cap, old, variant),
+  )
   for (const s of [-1, 1]) {
-    part('upper' + s, 0, 0, 0, () => sleeve(c, trim, belt, false, cook))
-    part('lower' + s, 0, 0, 0, () => sleeve(c, trim, belt, true, cook))
-    part('palm' + s, 0, 0, 0, () => hand(s, skin, cook || porter))
+    part('sleeve' + s, 0, 0, 0, (g) => sleeve(g, c, trim, belt, cook, woman))
+    part('palm' + s, 0, 0, 0, (g) =>
+      palm(g, s, skin, gripType(action, s, lamp, porter)),
+    )
     part('leg' + s, 0, 0, 0, () => {
       drape(
         [
@@ -152,72 +153,7 @@ function outfit(id, festival, cook, porter) {
     })
     part('shoe' + s, 0, 0, 0, shoe)
   }
-  // 远处轮廓保留发式、衣色与步幅，省去脸部、指节及细褶。
-  part('far', 0, 0, 0, () => {
-    drape(
-      [
-        [woman ? 0.24 : 0.35, 0.24, 0.191],
-        [0.98, 0.174, 0.136],
-        [1.03, 0.171, 0.13, 0, 0, 0, belt],
-        [1.31, 0.23, 0.14],
-        [1.403, 0.094, 0.083],
-      ],
-      c,
-      10,
-    )
-    ball(0, 1.545, 0.009, 0.087, 0.114, 0.102, skin, 2, null, 7)
-    ball(0, 1.609, -0.03, 0.094, 0.099, 0.103, hair, 2, null, 7)
-    for (let s of [-1, 1])
-      ball(s * 0.032, 1.553, 0.101, 0.019, 0.004, 0.004, hair, 2, null, 5)
-    ball(0, 1.527, 0.11, 0.013, 0.02, 0.009, skin, 2, null, 5)
-    ball(0, 1.49, 0.092, 0.019, 0.004, 0.004, 0x8e4634, 2, null, 5)
-    for (let s of [-1, 1])
-      beam(
-        [s * 0.074, 1.413, 0.064],
-        [-s * 0.017, 1.267, 0.14],
-        0.028,
-        0.018,
-        trim,
-        12,
-      )
-    if (!woman && id % 3 !== 1)
-      ball(0, 1.452, 0.078, 0.024, 0.029, 0.017, hair, 2, null, 5)
-    if (woman) ball(0, 1.69, -0.056, 0.055, 0.061, 0.05, hair, 2, null, 6)
-    if (cap === 2 && !woman)
-      cyl(0, 1.696, 0, 0.254, 0.121, 0xb68b59, 0.022, 0, 10)
-    for (const s of [-1, 1]) {
-      beam(
-        [s * 0.203, 1.318, 0],
-        [s * 0.25, 1.027, 0.085],
-        0.104,
-        0.081,
-        c,
-        2,
-        true,
-      )
-      beam(
-        [s * 0.25, 1.027, 0.085],
-        [s * 0.197, cook ? 1.18 : 0.82, cook ? 0.38 : 0.174],
-        0.085,
-        0.067,
-        c,
-        2,
-        true,
-      )
-      ball(
-        s * 0.196,
-        cook ? 1.18 : 0.792,
-        cook ? 0.403 : 0.182,
-        0.04,
-        0.06,
-        0.041,
-        skin,
-        11,
-        null,
-        6,
-      )
-    }
-  })
+  // 远景保留同一套头颈、上衣和动作，仅替换分辨率不足以分辨的绑腿与鞋履。
   for (const s of [-1, 1])
     part('foot' + s, s * 0.092, 0.79, 0, () => {
       cyl(0, -0.486, 0, 0.061, 0.529, 0x806d60, 0.078, 2, 6)
@@ -306,7 +242,16 @@ export function person(
   root.position.set(u, y, v)
   root.rotation.y = angle
   root.scale.setScalar(size)
-  const model = outfit(id, !!options.festival, cook, porter)
+  const variant = action === 'rice' ? 0 : Math.floor(actors.length / 3) % 2
+  const model = outfit(
+    id,
+    !!options.festival,
+    cook,
+    porter,
+    action,
+    options.lamp,
+    variant,
+  )
   root.add(model)
   const parts = Object.fromEntries(model.children.map((g) => [g.name, g]))
   contact(root)
@@ -327,6 +272,15 @@ export function person(
     pace: options.pace ?? rand(0.78, 1.22),
     index: 0,
     ...options,
+  }
+  actor.width = (woman ? 0.91 : 1) + 0.078 * cos(id * 3.41 + variant * 2.8)
+  bindNeck(actor)
+  actor.skin = parts.face.getObjectByName('skin')
+  actor.seed = actors.length
+  const eyes = parts.face.children.find((m) => m !== actor.skin)
+  eyes.onBeforeRender = () => {
+    eyes.material.uniforms.gaze.value.set(actor.gx || 0, actor.gy || 0)
+    eyes.material.uniformsNeedUpdate = true
   }
   if (porter) actor.load = moving(root, 0, 0, 0, loadBaskets)
   if (action === 'rice' || action === 'serve') {
@@ -440,29 +394,106 @@ function ik(first, second, a, b, bend, l, h) {
   aim(second, bend, b)
   second.scale.y = Math.max(0.98, b.distanceTo(bend) / h)
 }
-function poseArm(a, s, pos, hold) {
-  const { parts: m, lean } = a
-  const [x, y, z] = pos
-  const wrist = B.set(x, y + (hold ? 0 : 0.054), z - (hold ? 0.064 : 0.02))
-  ik(
-    m['upper' + s],
-    m['lower' + s],
-    A.set(s * 0.175, 1.31, lean),
-    wrist,
-    C.set(s * (hold ? 0.27 : 0.16), -0.82, -0.62),
-    0.318,
-    0.304,
-  )
-  const palm = m['palm' + s]
-  palm.position.copy(wrist)
-  palm.rotation.set(
-    hold ? pi / 2 : 2.84,
-    hold ? -s * 0.21 : 0,
-    hold ? 0 : s * 0.08,
-  )
-  if (a.action === 'watch') palm.rotateY(s * 1.3)
-  if ((a.action === 'rice' && s > 0) || a.action === 'show') palm.rotateY(pi)
+const local = new T.Vector3(),
+  forearm = new T.Vector3(),
+  across = new T.Vector3(),
+  palmSide = new T.Vector3(),
+  long = new T.Vector3()
+const wristToFinger = new T.Vector3(0, 0, 1),
+  axes = new T.Matrix4(),
+  inverse = new T.Quaternion()
+function wristSkin(hand, elbow) {
+  const mesh = hand.children[0]
+  const dir = forearm
+    .subVectors(hand.position, elbow)
+    .normalize()
+    .applyQuaternion(inverse.copy(hand.quaternion).invert())
+  if (!mesh.twist) {
+    mesh.twist = new T.Quaternion()
+    mesh.onBeforeRender = () => {
+      mesh.material.uniforms.arm.value.makeRotationFromQuaternion(mesh.twist)
+      mesh.material.uniformsNeedUpdate = true
+    }
+  }
+  mesh.twist.setFromUnitVectors(wristToFinger, dir)
 }
+function poseArm(a, s, pos, hold) {
+  const { parts: m } = a
+  const hand = m['palm' + s],
+    mode = hand.children[0].userData.mode
+  const [x, y, z] = pos
+  let roll = s * 1.41
+  if (mode === 'rod') {
+    // 确立柄轴与掌指平面，握点由虎口反推腕骨。
+    across.set(0, 0, 1)
+    if (a.lantern) {
+      across.applyQuaternion(a.lantern.quaternion)
+      long.set(0.48, -0.31, 0.94)
+    } else if (a.spoon) {
+      across
+        .set(0, -0.19, 0.336)
+        .normalize()
+        .applyQuaternion(a.spoon.quaternion)
+        .negate()
+      long.set(-s * 0.32, 0.7, 0.64)
+    } else if (a.action === 'drum') {
+      across.set(0, sin(pos[4]), -cos(pos[4]))
+      long.set(-s * 0.4, cos(pos[4]), sin(pos[4]))
+    } else if (a.action === 'turn') {
+      across.set(0, 1, 0)
+      long.set(0.09, 0.1, 0.9)
+    } else {
+      long.set(-s * 0.7, 0.84, 0.22)
+      across.negate()
+    }
+    across.multiplyScalar(s)
+    palmSide.crossVectors(long, across).normalize()
+    long.crossVectors(across, palmSide)
+    hand.quaternion.setFromRotationMatrix(
+      axes.makeBasis(across, palmSide, long),
+    )
+    local.set(0, 0.025, 0.079)
+  } else {
+    if (mode === 'up') roll = 0
+    if (mode === 'cup') roll = s * 1.26
+    if (mode === 'open') roll = s * (a.action === 'watch' ? 1.55 : 0.82)
+    hand.rotation.set(
+      hold ? -0.012 : 1.41,
+      hold ? -s * (mode === 'cup' ? 0.045 : 0.17) : 0,
+      roll,
+      'YXZ',
+    )
+    local.set(0, mode === 'cup' ? 0.012 : 0, mode === 'cup' ? 0.094 : 0.085)
+  }
+  const wrist = B.set(x, y, z).sub(local.applyQuaternion(hand.quaternion))
+  hand.position.copy(wrist)
+  const start = A.set(
+    s * 0.16 * a.width,
+    1.31 + m.body.position.y + 0.17 * s * m.body.rotation.z,
+    m.body.rotation.x * 1.32 + m.body.position.z,
+  )
+  const dir = D.subVectors(wrist, start)
+  const r = maxLength(dir.length()),
+    l = 0.308,
+    h = 0.277
+  dir.normalize()
+  const reach = Math.min(0.999, (l * l + r * r - h * h) / (2 * l * r))
+  const tuck = mode === 'cup' ? smooth((y - 1.22) / 0.19) : 0
+  const hinge = C.set(
+    s * ((hold ? 0.34 : 0.19) - 0.16 * tuck),
+    -0.77 - 0.2 * tuck,
+    -0.67 + 0.56 * tuck,
+  )
+  hinge
+    .addScaledVector(dir, -dir.dot(hinge))
+    .normalize()
+    .multiplyScalar(l * sqrt(1 - reach * reach))
+    .add(start)
+    .addScaledVector(dir, l * reach)
+  wristSkin(hand, hinge)
+  bendSleeve(m['sleeve' + s], start, hinge, wrist, s, a.range)
+}
+const maxLength = (x) => Math.max(0.09, Math.min(0.583, x))
 const clamp = (x) => Math.max(0, Math.min(1, x))
 export function smooth(t) {
   const u = clamp(t)
@@ -600,7 +631,7 @@ function exchange(a, t, hands) {
     spoon.rotation.set(pour * 0.31, reach * 0.59, pour * 1.04)
     scoop.visible = f > 0.48 && f < 2.066
     parts.face.rotation.y = -0.32 + 0.49 * reach + 0.7 * (take - release)
-    parts.face.rotation.x = 0.4 - 0.25 * (take - release)
+    parts.face.rotation.x = 0.34 + 0.09 * reach - 0.126 * (take - release)
     if (!bowl) return
     a.stream.visible = f > 1.889 && f < 2.317
     a.stream.position.y = 1.211 - 0.04 * ((f * 7) % 1)
@@ -612,30 +643,35 @@ function exchange(a, t, hands) {
     if (f > 11) bowl.position.y -= 0.32 * (1 - smooth((f - 11) / 2))
     meal.visible = f > 2.06 && f < 5
     hands[1] = [
-      side - 0.009,
-      bowl.position.y - 0.024 - 0.29 * release,
+      side - 0.004,
+      bowl.position.y - 0.016 - 0.29 * release,
       bz - release * 0.173,
       true,
     ]
-    if (f > 11) hands[1] = [0.272, bowl.position.y - 0.024, 0.387, true]
+    if (f > 11) hands[1] = [0.272, bowl.position.y - 0.016, 0.387, true]
     if (f >= 6 && f <= 11) hands[1] = [0.265, 0.806, 0.202, true]
   } else {
-    const grip = smooth((f - 3) / 1.4) - smooth((f - 10) / 1.3)
+    const grip = smooth((f - 3) / 1.65) - smooth((f - 10) / 1.3)
     bowl.visible = f >= 5 && f < 11
-    const q = smooth((f - 4.95) / 0.85)
+    const q = smooth((f - 5) / 0.85)
     const m = a.target
     const x = m[0] * (1 - q),
       z = m[1] * (1 - q) + 0.362 * q
     bowl.position.set(x, 1.177 + 0.069 * q, z)
     const sip = smooth((f - 8.5) / 0.8) - smooth((f - 9.7) / 0.75)
-    bowl.position.y += 0.144 * sip
-    bowl.position.z -= 0.15 * sip
+    bowl.position.y += 0.128 * sip
+    bowl.position.z -= 0.139 * sip
     parts.face.rotation.x = 0.23 + 0.199 * sip
     for (let i = 0; i < 2; i++)
       hands[i] = [
-        (x + (i ? 1 : -1) * 0.085) * grip + (i ? 1 : -1) * 0.246 * (1 - grip),
-        0.775 + 0.445 * grip + 0.069 * q + 0.144 * sip,
-        z * grip + 0.1 * (1 - grip) - 0.15 * sip,
+        (x + (i ? 1 : -1) * (0.105 + 0.01 * (1 - take))) * grip +
+          (i ? 1 : -1) * 0.246 * (1 - grip),
+        0.775 +
+          0.44 * grip +
+          0.069 * q +
+          0.128 * sip -
+          0.078 * (1 - take) * grip,
+        (z - 0.29 * (1 - take)) * grip + 0.1 * (1 - grip) - 0.139 * sip,
         true,
       ]
   }
@@ -647,35 +683,72 @@ function clothStep(a, left, right) {
     const source = mesh.geometry.getAttribute('position')
     const geo = mesh.geometry.clone()
     mesh.geometry = geo
-    a.cloth = { source, pos: geo.getAttribute('position') }
+    // 按裁片缓存衣摆的影响范围，后缝两条重合边必须取相同的步幅权重。
+    const rows = []
+    for (let i = 0; i < source.count; i++) {
+      const y = source.getY(i)
+      if (y > 0.76) continue
+      const x = source.getX(i)
+      const lateral = Math.abs(x * a.width) - 0.093
+      rows.push(
+        i,
+        smooth(0.5 + x * 7),
+        Math.exp(-((Math.abs(x) - 0.112) ** 2) / 0.0115) *
+          smooth((0.762 - y) * 2.9),
+        (0.63 * lateral * lateral) / 0.065,
+        smooth((0.7 - y) / 0.2),
+      )
+    }
+    a.cloth = { source, geo, pos: geo.getAttribute('position'), rows }
     a.cloth.pos.setUsage(T.DynamicDrawUsage)
   }
-  const { source, pos } = a.cloth
-  for (let i = 0; i < pos.count; i++) {
-    const y = source.getY(i)
-    if (y > 0.76) continue
-    const x = source.getX(i),
+  const { source, pos, rows } = a.cloth
+  const leftKnee = a.parts['shin-1'].position.z,
+    rightKnee = a.parts.shin1.position.z,
+    room = 1 / Math.min(1, a.width)
+  for (let k = 0; k < rows.length; k += 5) {
+    const i = rows[k],
+      u = rows[k + 1],
       z = source.getZ(i)
-    const reach = (x < 0 ? left : right) * Math.sign(z)
-    const w =
-      Math.exp(-((Math.abs(x) - 0.112) ** 2) / 0.009) *
-      smooth((0.762 - y) * 2.9)
-    const bulge = w * Math.max(0, reach + 0.052)
-    pos.setZ(i, z + z * bulge * 1.94)
-    pos.setY(i, y + 0.067 * bulge)
+    const reach = (left + (right - left) * u) * Math.sign(z)
+    const bulge = rows[k + 2] * Math.max(0, reach + 0.078)
+    const forward = Math.max(
+      leftKnee + (rightKnee - leftKnee) * u + 0.097,
+      0.16,
+    )
+    const margin = (forward - rows[k + 3]) * room * rows[k + 4]
+    const front = z * room + z * bulge * 2.42
+    pos.setZ(i, z > 0.073 ? Math.max(front, margin) : front)
+    pos.setY(i, source.getY(i) + 0.067 * bulge)
   }
   pos.needsUpdate = true
 }
 function animate(a, t, d) {
   const { root, parts: m, action, phase, porter, speed, steps, walk } = a
-  const near =
-    d < (a.near ? 10.65 : 9.47) ||
-    (a.perform && (action !== 'watch' || d < 14)) ||
-    (!!a.lantern && d < 14)
+  const near = d < (a.near ? 17 : 15.8) || (!!a.perform && action !== 'watch')
   if (near !== a.near) {
     a.near = near
-    for (const [name, g] of Object.entries(m))
-      g.visible = (name === 'far' || name.startsWith('foot')) !== near
+    for (const s of [-1, 1]) {
+      m['foot' + s].visible = !near
+      for (const part of ['shin', 'leg', 'shoe']) m[part + s].visible = near
+    }
+    const torso = m.body.children[0]
+    torso.full ??= torso.geometry
+    torso.geometry = near
+      ? (a.cloth?.geo ?? torso.full)
+      : reduceMesh(torso.full, 0.033)
+    const style = m.face.children.find((g) => g !== a.skin)
+    style.full ??= style.geometry
+    style.geometry = near ? style.full : reduceMesh(style.full, 0.012)
+  }
+  a.range = d
+  {
+    detailMesh(a.skin, d, true)
+    const blink = (t + phase) % (3.45 + 0.26 * phase)
+    a.blink = smooth(blink / 0.081) - smooth((blink - 0.092) / 0.115)
+    a.gx = 0.93 * sin(t * 0.79 + phase)
+    a.gy = 0.4 * cos(t * 0.88 + phase)
+    for (const s of [-1, 1]) detailMesh(m['palm' + s].children[0], d, false)
   }
   const pace = clamp(speed * 2),
     breath = sin(t * (1.47 + 0.02 * phase) + phase)
@@ -686,20 +759,21 @@ function animate(a, t, d) {
     : action === 'rice' || action === 'receive'
       ? 0.072
       : 0.028
-  if (near) {
+  {
     m.body.position.y = lift + 0.004 * breath
     m.body.rotation.x = a.lean * 0.75
     m.body.position.z = -a.lean * 0.53
     m.body.rotation.z = 0.013 * sway
-    m.body.scale.z = 1 + 0.045 * pace
+    m.body.scale.x = a.width
+    m.body.scale.z = 0.98 + (a.width - 1) * 0.87 + 0.03 * pace
     m.face.position.set(
       0.006 * sway,
-      1.524 + lift + 0.006 * breath,
-      a.lean * 0.71 + 0.009,
+      1.539 + lift + 0.006 * breath,
+      a.lean * 0.66 + 0.015,
     )
     m.face.rotation.set(
       0.05 * breath,
-      0.236 * sin(t * 0.82 + phase),
+      0.322 * sin(t * 0.82 + phase) + 0.114 * sin(phase * 8),
       -0.024 * breath,
     )
   }
@@ -732,37 +806,42 @@ function animate(a, t, d) {
       foot.position.y = 0.79 + y - z * z * 0.63
     }
     hands.push([
-      s * 0.239,
+      s * (0.218 * a.width + 0.027 + 0.013 * sin(phase * 5)),
       0.692 + lift + 0.01 * breath,
-      0.063 - z * 0.735,
+      0.063 - z * (0.663 + 0.14 * cos(phase * 9)),
       false,
     ])
   }
   if (near && (walk || a.choreography || action === 'turn'))
     clothStep(a, ...stride)
   if (porter) {
-    hands[1] = [0.182, 1.349, 0.315, true]
-    a.load.position.y = lift
+    hands[1] = [0.18, 1.34 + lift - 0.007 * sin(steps * pi + 0.44), 0.315, true]
+    a.load.position.y = lift - 0.023
     a.load.rotation.x = 0.022 * sin(steps * pi + 0.44)
     a.load.rotation.z = 0.022 * sway
   }
   if (a.lantern) {
     const pos = [
-      0.308,
-      1.046 + lift + 0.024 * breath,
-      0.332 - 0.042 * sway,
+      0.264 + 0.046 * sin(phase * 16),
+      1.047 + 0.125 * cos(phase * 7) + lift + 0.024 * breath,
+      0.348 + 0.051 * sin(phase * 11) - 0.042 * sway,
       true,
     ]
     hands[1] = pos
     a.lantern.position.set(...pos.slice(0, 3))
-    a.lantern.rotation.x = 0.072 * sway
+    a.lantern.rotation.set(
+      0.072 * sway,
+      -0.76 + 0.103 * sin(phase * 4),
+      0,
+      'YXZ',
+    )
   }
   if (action === 'eat') {
     const y = 1.17 + 0.21 * smooth((breath - 0.16) / 0.7),
       z = 0.35 - (y - 1.17) * 0.66
     a.bowl.position.set(0, y, z)
     for (let i = 0; i < 2; i++)
-      hands[i] = [i ? 0.09 : -0.09, y + 0.023, z, true]
+      hands[i] = [i ? 0.105 : -0.105, y + 0.038, z, true]
     m.face.rotation.x = 0.26
   } else if (['rice', 'serve', 'receive'].includes(action))
     exchange(a, t, hands)
@@ -788,10 +867,30 @@ function animate(a, t, d) {
     }
   }
   if (a.perform) a.perform(a, t, hands)
-  if (near)
-    for (let i = 0; i < 2; i++) poseArm(a, i ? 1 : -1, hands[i], hands[i][3])
+  if (near) {
+    if (action === 'rice' || action === 'serve') {
+      a.gx = m.face.rotation.y * 1.3
+      a.gy = -1.05
+    } else if (action === 'receive' || action === 'eat') {
+      a.gx = 0
+      a.gy = -1.08
+      m.face.rotation.y *= 0.24
+    } else if (action === 'show' || action === 'watch') {
+      a.gx = action === 'show' ? 1.3 * sin(7 * t) : 0
+      a.gy = -m.face.rotation.x * 4.2
+    } else if (action === 'drum' || action === 'chop') {
+      a.gy = -1.98
+      m.face.rotation.x = 0.165
+    }
+  }
+  for (let i = 0; i < 2; i++) poseArm(a, i ? 1 : -1, hands[i], hands[i][3])
 }
+let frame = 0
 export function updateActors(t, dt, p) {
+  frame++
+  const dx = sin(p.yaw),
+    dz = cos(p.yaw)
+
   cells.clear()
   for (const a of actors) register(a)
   for (const a of actors) {
@@ -799,7 +898,20 @@ export function updateActors(t, dt, p) {
     else if (a.walk) navigate(a, dt, p)
     const { x, z } = a.root.position
     const d = hypot(p.x - x, p.z - z)
-    a.root.visible = d < 43
-    if (a.root.visible) animate(a, t, d)
+    const previous = a.root.visible
+    const ahead = (x - p.x) * dx + (z - p.z) * dz
+    a.root.visible =
+      d < 61 && (!p.cull || ahead > Math.min(0.24 * d - 2, d - 5))
+    if (a.root.visible || a.action === 'show') {
+      if (
+        previous &&
+        a.near !== undefined &&
+        d > 5.4 &&
+        (frame + a.seed) % (d > 17 ? 5 : 2) &&
+        a.action !== 'show'
+      )
+        continue
+      animate(a, t, d)
+    }
   }
 }

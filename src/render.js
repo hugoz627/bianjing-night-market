@@ -62,7 +62,11 @@ function lightMap() {
 }
 export function surface(map) {
   return new T.ShaderMaterial({
-    uniforms: { ...common, paint: { value: map || null } },
+    uniforms: {
+      ...common,
+      paint: { value: map || null },
+      gaze: { value: new T.Vector2() },
+    },
     side: T.DoubleSide,
     defines: map ? { PAINT: 1 } : {},
     vertexShader: `
@@ -89,6 +93,7 @@ export function surface(map) {
  varying vec4 C;
  varying vec2 v;
  uniform sampler2D paint,grid,ao;
+ uniform vec2 gaze;
  void main(){
  vec3 norm=normalize(N);vec3 ray=p-cameraPosition;float d=length(ray);ray/=d;
  if(dot(norm,ray)>0.)norm=-norm;
@@ -140,8 +145,22 @@ export function surface(map) {
   spec=.18;
  }
  if(k==13.){spec=.41;stain=.967+.05*rough;}
+ if(k==16.){
+  vec2 eye=(v-.5)*vec2(46.,42.)-gaze;
+  float r=length(eye);
+  float ring=1.-smoothstep(5.04,5.69,r);
+  vec3 iris=vec3(.276,.161,.093)*(.69+.29*grit+.17*sin(atan(eye.y,eye.x)*24.));
+  iris*=.21+.79*smoothstep(2.,3.6,r)*(1.-smoothstep(4.,5.52,r));
+  col=mix(vec3(.71,.624,.575)*(.79-.31*smoothstep(.5,4.5,eye.y)),iris,ring);
+  col+=vec3(.83,.8,.76)*(1.-smoothstep(.25,1.15,length(eye-vec2(-1.4,1.68))));
+  spec=.038;
+ }
  if(k==11.){stain=.955+.056*grit;spec=.038;}
- if(k==12.){stain*=.937+.09*n(vec2(v.x*230.,v.y*3.))+.05*grit;}
+ if(k==12.){
+   float weft=.5+.5*sin(v.x*511.+v.y*35.)*sin(v.y*343.);
+   stain*=.905+.073*n(vec2(v.x*230.,v.y*3.))+.064*grit+.065*weft;
+   spec=.009;
+ }
  col*=stain;
  vec3 key=normalize(vec3(.4,.84,.31));
  float sky=.623+.39*norm.y+.17*dot(key,norm);

@@ -31,6 +31,6 @@ for (const [name, page] of [
     page.replace(
       '<!--runtime-->',
       () =>
-        `<!--\n${license}-->\n<script>${output.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`,
+        `<!--\n${license}-->\n<!-- 头颈及掌指改编自 MakeHuman hm08 核心数据，CC0，版本 a8bc2d54ff0ac92e78ff71431b1023eda42bf482。使用清单见 docs/people/model.md。 -->\n<script>${output.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`,
     ),
   )

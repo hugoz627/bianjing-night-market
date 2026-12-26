@@ -134,7 +134,7 @@ function spinner() {
     a.steps = r * 0.58
     a.speed = 0.53
     load.rotation.z = 0.027 * sin(r * 3)
-    hands[1] = [0.188, 1.272, 0.22, true]
+    hands[1] = [0.187 - 1.272 * sin(load.rotation.z), 1.272, 0.222, true]
   }
 }
 function pool() {
@@ -371,7 +371,7 @@ function show() {
               ? 0.5 + 0.5 * sin(u * (u < 9 ? 7.62 : 12.31) + k * 1.571 + s)
               : 0.15
         const y = 1.202 + 0.336 * beat
-        hands[i] = [k * 0.184, y, 0.341, true]
+        hands[i] = [k * 0.184, y, 0.366, true, 0.524 - beat * 1.462]
         sticks[i].position.y = y
         sticks[i].rotation.x = 0.524 - beat * 1.462
       }

@@ -191,7 +191,7 @@ async function regression() {
   for (const name of ['index', 'lantern']) await mobile(name)
 }
 async function shot(p, name) {
-  await p.screenshot({ path: 'docs/images/' + name + '.jpg', quality: 92 })
+  await p.screenshot({ path: 'docs/people/tour/images/' + name + '.jpg', quality: 92 })
   console.log('Captured', name)
 }
 async function sequence(p, name, ms) {
@@ -200,13 +200,14 @@ async function sequence(p, name, ms) {
     await p.waitForTimeout(Math.max(0, t + base - performance.now()))
     console.log('Frame', name, t, Math.round(performance.now() - base))
     await p.screenshot({
-      path: 'docs/motion/' + name + '-' + t + '.jpg',
+      path: 'docs/people/tour/motion/' + name + '-' + t + '.jpg',
       quality: 85,
     })
   }
 }
 async function gallery() {
-  await mkdir('docs/motion', { recursive: true })
+  await mkdir('docs/people/tour/images', { recursive: true })
+  await mkdir('docs/people/tour/motion', { recursive: true })
   const p = await open('index')
   await shot(p, 'bridge')
   await sequence(p, 'bridge', [0, 1300, 2600, 3900, 5200])
@@ -292,9 +293,9 @@ try {
   assert.deepEqual(errors, [])
   assert.deepEqual(network, [])
   console.log({ errors, network })
-  if (!capture && !process.env.MARKET_ROOT)
+  if (!capture && (!process.env.MARKET_ROOT || process.env.TOUR_OUTPUT))
     await writeFile(
-      'docs/performance.json',
+      process.env.TOUR_OUTPUT || 'docs/people/tour.json',
       JSON.stringify(
         { chrome: browser.version(), metrics, errors, network },
         null,

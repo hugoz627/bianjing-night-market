@@ -235,6 +235,7 @@ function init() {
     }
     $('feedback').hidden = now >= until
     if (fair) updateFair(elapsed)
+    p.cull = true
     updateActors(elapsed, dt, p)
     listen(p, actors, elapsed, fair, timer())
     camera.position.set(p.x, scale.eye + elevation(p.x, p.z), p.z)
