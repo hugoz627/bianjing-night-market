@@ -136,7 +136,8 @@ export function finish(makeMaterial) {
   batches.clear()
 }
 // 材质编号与 render.js 的着色器一致。0 木、1 石、2 普通、3 火、4 布、5 叶，
-// 6 灯、7 瓦、8 路面、9 透光窗纸及匾额、10 案上器物接触阴影。
+// 6 灯、7 瓦、8 路面、9 透光窗纸及匾额、10 案上器物接触阴影，
+// 11 肤色、12 织物、13 釉与金属、14 透光纱绢。
 export function quad(
   a,
   b,
@@ -293,4 +294,42 @@ export function ring(x, y, z, r, t, color, effect = 2, depth = 1) {
     effect,
     [pi / 2, 0, 0],
   )
+}
+
+// 共用顶点与连续法线的参数曲面。取样可同时返回逐顶点的颜色。
+export function patch(n, m, sample, color, effect = 2, map = null) {
+  const dst = batch(pose[0], pose[2], map),
+    base = dst.p.length / 3
+  const points = []
+  for (let j = 0; j <= m; j++)
+    for (let i = 0; i <= n; i++) {
+      const u = i / n,
+        v = j / m,
+        [x, y, z, c = color] = sample(u, v, i, j),
+        p = loc(x, y, z)
+      points.push(new T.Vector3(...p))
+      dst.p.push(...p)
+      dst.c.push(
+        (c >> 16) / 255,
+        ((c >> 8) & 255) / 255,
+        (c & 255) / 255,
+        effect,
+      )
+      dst.uv.push(u, v)
+      const k = base + j * (n + 1) + i
+      if (i < n && j < m)
+        dst.idx.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1)
+    }
+  const a = new T.Vector3(),
+    b = new T.Vector3()
+  for (let i = 0; i < points.length; i++) {
+    const x = i % (n + 1)
+    a.subVectors(points[i + (x < n ? 1 : 0)], points[i - (x ? 1 : 0)])
+    b.subVectors(
+      points[i + n + 1 < points.length ? i + n + 1 : i],
+      points[i > n ? i - n - 1 : i],
+    )
+    a.cross(b).normalize()
+    dst.n.push(a.x, a.y, a.z)
+  }
 }

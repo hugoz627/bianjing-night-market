@@ -1,9 +1,20 @@
 import * as T from 'three'
-import { scale, visit, views, walk, nearest } from './walk.js'
+import {
+  scale,
+  elevation,
+  useFair,
+  visit,
+  views,
+  walk,
+  nearest,
+} from './walk.js'
 import { targets } from './model.js'
 import { setup } from './render.js'
 import { actors, updateActors } from './people.js'
 import { market } from './market.js'
+import { audible, enableSound, listen } from './ambience.js'
+import { festival, updateFair, fairPlace, timer } from './festival.js'
+const fair = !!document.body.dataset.fair
 const $ = (id) => document.getElementById(id)
 function label(element, text) {
   if (element.textContent !== text) element.textContent = text
@@ -26,8 +37,11 @@ function init() {
     powerPreference: 'high-performance',
   })
   const camera = new T.PerspectiveCamera(65, 1, 0.043, 230)
-  market()
-  const view = setup(renderer, camera)
+  if (fair) {
+    useFair()
+    festival()
+  } else market()
+  const view = setup(renderer, camera, fair)
   let p = visit(0),
     level = 1
   let contact = null,
@@ -45,6 +59,7 @@ function init() {
   }
   function go(i) {
     resetInput()
+    until = 0
     p = visit(i)
     contact = nearest(p, targets)
     panel.close()
@@ -55,7 +70,13 @@ function init() {
     panel.showModal()
     panel.scrollTop = 0
   }
+  let until = 0
   function inspect() {
+    if (contact?.activate) {
+      label($('feedback'), contact.activate())
+      until = performance.now() + 4300
+      return
+    }
     if (contact)
       dialog(
         `<small>${contact.source}</small><h2>${contact.title}</h2><p>${contact.detail}</p><p>所在位置　${contact.x < 0 ? '西' : '东'} ${Math.abs(contact.x).toFixed(1)} 米　南 ${contact.z.toFixed(1)} 米</p>`,
@@ -65,12 +86,23 @@ function init() {
   resize()
   addEventListener('resize', resize)
   $('guide').onclick = () => {
-    dialog(`<small>桥心坐标　/　米</small><h2>街市导览</h2><p>x ${p.x.toFixed(2)}　z ${p.z.toFixed(2)}　已走 ${p.travel.toFixed(2)} 米</p>
+    dialog(`<small>${fair ? '水灯池心' : '桥心'}坐标　/　米</small><h2>${fair ? '上元导览' : '街市导览'}</h2><p>x ${p.x.toFixed(2)}　z ${p.z.toFixed(2)}　已走 ${p.travel.toFixed(2)} 米${fair ? '　台高 ' + elevation(p.x, p.z).toFixed(2) + ' 米' : ''}</p>
   ${views.map(([name], index) => '<button data-spot="' + index + '">' + name + '</button>').join('')}
-  <p>用 WASD 或方向键行走，拖动画面环顾。靠近并面向摊位，按 E 或点看摊。选「桥心南行」可沿街中线直走。触屏左下摇杆移动，另一指转向。点复位或按 R 回到州桥，H 隐藏界面，Esc 关闭说明。</p>
-  <label>画质　<select id="quality"><option>流畅</option><option>均衡</option><option>精细</option></select></label>`)
+  <p>用 WASD 或方向键行走，拖动画面环顾。${fair ? '面向诗牌、青伞、水灯或乐棚，按 E 或点提示。可经两廊和塔院绕至殿后。' : '靠近并面向摊位，按 E 或点看摊。选「桥心南行」可沿街中线直走。'}触屏左下摇杆移动，另一指转向。点复位或按 R 回到起点，H 隐藏界面，Esc 关闭说明。</p>
+  <label>画质　<select id="quality"><option>流畅</option><option>均衡</option><option>精细</option></select></label>　<label><input type="checkbox" id="sound" ${audible ? 'checked' : ''}> 本地环境声</label>`)
     for (const b of article.querySelectorAll('button'))
       b.onclick = () => go(Number(b.dataset.spot))
+    $('sound').onchange = async (e) => {
+      const input = e.target
+      input.disabled = true
+      try {
+        await enableSound(input.checked)
+        input.disabled = false
+      } catch {
+        input.checked = false
+        input.parentElement.textContent = '当前浏览器不支持环境声'
+      }
+    }
     $('quality').selectedIndex = level
     $('quality').onchange = (e) => {
       level = e.target.selectedIndex
@@ -181,11 +213,13 @@ function init() {
       if (contact)
         label(
           $('inspect'),
-          (contact.source.startsWith('街铺') ? '访店 · ' : '看摊 · ') +
-            contact.title,
+          contact.prompt ||
+            (contact.source.startsWith('街铺') ? '访店 · ' : '看摊 · ') +
+              contact.title,
         )
-      const place =
-        Math.abs(p.z) < 12
+      const place = fair
+        ? fairPlace(p)
+        : Math.abs(p.z) < 12
           ? '州桥'
           : p.z < 17
             ? '汴河沿岸'
@@ -199,8 +233,11 @@ function init() {
       ]
       label($('location'), place + '　/　朝' + bearing)
     }
+    $('feedback').hidden = now >= until
+    if (fair) updateFair(elapsed)
     updateActors(elapsed, dt, p)
-    camera.position.set(p.x, scale.eye, p.z)
+    listen(p, actors, elapsed, fair, timer())
+    camera.position.set(p.x, scale.eye + elevation(p.x, p.z), p.z)
     camera.rotation.set(p.pitch, p.yaw + Math.PI, 0, 'YXZ')
     view.draw(elapsed)
     requestAnimationFrame(frame)

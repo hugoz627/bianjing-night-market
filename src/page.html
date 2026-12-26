@@ -33,13 +33,18 @@ dialog::backdrop{background:#06091266}dialog h2{margin:10px 0 14px}dialog p{colo
 @media(max-width:370px){
  header{margin:14px 8px}h1{font-size:16px}nav button{padding:6px 5px}
 }
+#switch{pointer-events:auto;text-decoration:none;position:fixed;top:92px;left:31px;font-size:13px;letter-spacing:.1em;color:#ffe1ac;border-bottom:1px solid #e7c28e88;text-shadow:0 1px 4px #000}
+#feedback{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);width:max-content;max-width:78vw;padding:9px 20px;background:#10182bea;border:1px solid #efbc7266;border-radius:4px;text-align:center;color:#ffe5b9}
+@media(pointer:coarse),(max-width:740px){#switch{left:12px;top:64px;font-size:12px}header>div{max-width:39vw}nav{flex-wrap:wrap;justify-content:flex-end}#feedback{bottom:163px}h1{font-size:15px}body[data-fair] h1{font-size:0}body[data-fair] h1::after{content:"大相国寺元宵庙会";font-size:clamp(12px,3.64vw,16px);white-space:nowrap}#location{white-space:nowrap}}
 </style>
+<body>
 <canvas id="world" aria-label="州桥夜市三维漫游"></canvas>
 <div id="status">正在点灯…</div>
 <section id="ui" hidden>
 <header><div><h1><b>夏<br>夜</b>汴京 · 州桥夜市</h1><div id="location"></div></div>
 <nav><button id="guide">导览</button><button id="research">复原说明</button><button id="reset">复位</button><button id="hide">隐藏</button></nav>
 </header>
+<a id="switch" href="lantern.html">赴元宵庙会　›</a><output id="feedback" hidden></output>
 <div id="joystick"><i></i></div>
 <button id="inspect" hidden></button>
 <footer><span id="desktop">W A S D 行走　·　拖动转向　·　E 看摊　·　R 回桥　·　H 隐藏</span><span id="mobile">左侧行走　·　滑动转向</span></footer>
@@ -52,7 +57,7 @@ dialog::backdrop{background:#06091266}dialog h2{margin:10px 0 14px}dialog p{colo
 <p><b>文献所见</b>　<a href="https://zh.wikisource.org/zh-hant/東京夢華錄/卷一" target="_blank" rel="noopener noreferrer">《东京梦华录》卷一</a>记载低平石梁、青石栏、密柱与桥北双阙。<a href="https://zh.wikisource.org/zh-hant/東京夢華錄/卷二" target="_blank" rel="noopener noreferrer">卷二</a>记载当街水饭、爊肉和干脯。过桥后沿街东一侧向南依次有车家炭、张家酒店、王楼、李家香铺、曹婆婆肉饼和李四分茶。各铺间距不详，冰食和梅红匣儿移到本段南部举例，摊位均为推定。</p>
 <p><b>考古实测</b>　<a href="https://www.gulou.gov.cn/kfsglqwz/c00173/pc/content/content_1889528367726137344.html" target="_blank" rel="noopener noreferrer">东侧北岸石壁</a>已揭露 21.2 米，通高 5.3 米，上部 16 层雕带高 3.3 米。按<a href="https://m.hnzx.gov.cn/2023/02-13/4314183.html" target="_blank" rel="noopener noreferrer">独角奔兽、双鹤与云气的描述</a>重绘三组，未补原长。南壁类比北壁。<a href="https://ytsc.rootinhenan.gov.cn/sitesources/ytsc/page_pc/hnyw/articlede577cd6001b424d9d9a7233b106c714.html" target="_blank" rel="noopener noreferrer">出土单孔拱桥属明代</a>。</p>
 <p><b>同代类比</b>　<a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">张择端《清明上河图》</a>只作临街铺面、幌子、衣帽和舟担参照，与州桥夏夜的地点、时令不同。</p>
-<p><b>设计推定</b>　桥长 24、宽 18，岸路宽 5，石壁露水面 3.55 米。街宽 18，底层檐约 3.2、门约 2.5、窗台 0.9、摊案 0.86 米。成人模型连冠帽约 1.64 至 1.84 米，眼高 1.60 米，步速每秒 1.45 米。导览显示坐标与步行里程。尺度统一，建筑、人物与光色是艺术推演。点参考链接才会联网。</p>
+<p><b>设计推定</b>　桥长 24、宽 18，岸路宽 5，石壁露水面 3.55 米。街宽 18，底层檐约 3.2、门约 2.5、窗台 0.9、摊案 0.86 米。成人模型连冠帽约 1.64 至 1.80 米，眼高 1.60 米，步速每秒 1.45 米。导览显示坐标与步行里程。尺度统一，建筑、人物与光色是艺术推演。点参考链接才会联网。</p>
 </template>
 <!--runtime-->
 </html>

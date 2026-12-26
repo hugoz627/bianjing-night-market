@@ -37,7 +37,7 @@ float hash(vec2 v){vec3 p=fract(vec3(v.xyx)*vec3(.1031,.1030,.0973)); p+=dot(p,p
 float n(vec2 v){return texture2D(grain,v/512.).r;}
 float fb(vec2 v){return .5*n(v)+.27*n(v*2.13)+.15*n(v*4.7)+.08*n(v*11.4);}
 vec3 mist(vec3 col,float d,vec3 dir){
- float f=1.-exp(-pow(d*.022,1.52));
+ float f=1.-exp(-pow(d*.0162,1.55));
  return mix(col,mix(vec3(.20,.245,.36),vec3(.34,.34,.42),clamp(.42-dir.y*4.,0.,1.)),f);
 }
 `
@@ -72,8 +72,12 @@ export function surface(map) {
  varying vec4 C;
  varying vec2 v;
  void main(){
- p=(modelMatrix*vec4(position,1.)).xyz;
- N=mat3(modelMatrix)*normal; C=tint; v=uv;
+ mat4 world=modelMatrix;
+ #ifdef USE_INSTANCING
+ world=world*instanceMatrix;
+ #endif
+ p=(world*vec4(position,1.)).xyz;
+ N=mat3(world)*normal; C=tint; v=uv;
  if(C.a==3.)p.x+=.013*sin(t*5.7+p.z*4.)*uv.y;
  if(C.a==4.){p.x+=.044*sin(3.6*p.z+p.y*3.+t*1.75)*uv.y;p.z+=.046*cos(5.*p.x+p.y*2.+t)*uv.y;}
  if(C.a==5.){p.xz+=vec2(.076,.04)*sin(p.y*2.+t*1.3+p.x*.68);}
@@ -122,7 +126,11 @@ export function surface(map) {
    slab=hash(floor(s));
    float fade=1.-smoothstep(9.,29.,d);
    float lines=.58+.42*smoothstep(.001,.018,edge)+.19*smoothstep(.015,.024,edge)*(1.-smoothstep(.024,.04,edge));
-   stain*=mix(.99,lines,fade)*(.86+.2*slab);
+   float pathwear=smoothstep(.38,.69,fb(p.xz*vec2(1.8,.36)));
+   float dirt=smoothstep(.52,.77,fb(p.xz*4.2)+.12*grit);
+   stain*=mix(.99,lines,fade)*(.79+.23*slab+.09*pathwear-.18*dirt);
+   norm.xz+=(vec2(grit,rough)-.5)*(.17-.11*pathwear);
+   norm=normalize(norm);
    if(street)col=mix(col,vec3(.53,.405,.31),smoothstep(.42,.7,fb(p.xz*.53)));
    spec=.08+.48*smoothstep(.36,.75,fb(p.xz*1.85));
   }
@@ -131,11 +139,16 @@ export function surface(map) {
   stain*=.76+.33*rough;
   spec=.18;
  }
+ if(k==13.){spec=.41;stain=.967+.05*rough;}
+ if(k==11.){stain=.955+.056*grit;spec=.038;}
+ if(k==12.){stain*=.937+.09*n(vec2(v.x*230.,v.y*3.))+.05*grit;}
  col*=stain;
  vec3 key=normalize(vec3(.4,.84,.31));
  float sky=.623+.39*norm.y+.17*dot(key,norm);
  vec3 ambient=vec3(.415,.51,.765)*sky+vec3(.035,.022,.03);
  if(k==5.)ambient*=1.22;
+ if(k==11.)ambient+=vec3(.164,.111,.081);
+ if(k==12.)ambient+=vec3(.046,.031,.027);
  vec3 lit=vec3(0.),shine=vec3(0.);
  ivec2 cell=ivec2(clamp(floor((p.xz+vec2(64.,40.))*.5),vec2(0.),vec2(63.,95.)));
  for(int i=0;i<8;i++){
@@ -150,13 +163,19 @@ export function surface(map) {
   }
  }
  vec3 result=col*(ambient+lit/(1.+.34*lit.r))+shine;
- if(k==8.) result*=.84;
+ if(k==8.) result*=.89;
+ if(k==13.)result+=vec3(.16,.2,.22)*pow(1.-abs(dot(ray,norm)),3.);
+ if(k==11.)result*=.87;
  if(k==10.)result=col*(.48+.18*norm.y)*vec3(.69,.57,.54);
  float peak=max(result.r,max(result.g,result.b));
  if(peak>.69)result*= (.69+.31*(1.-exp((.69-peak)*3.22)))/peak;
  if(k==1.&&p.y<0.)result*=1.21;
  if(k==3.) result=col*(1.18+.12*sin(t*3.+p.z));
  if(k==6.) result=col*(.88+.26*norm.y+.1*rough+.027*sin(t*5.+p.x)) + vec3(.27,.085,.0)*(1.-abs(norm.y));
+ if(k==14.) {
+   float threads=.943+.047*sin(v.x*541.)*sin(v.y*273.);
+   result=col*threads*(.78+.31*sin(v.y*3.14159)+.068*rough)+vec3(.08,.043,.01);
+ }
  if(k==9.) result=col*(.79+.36*vec3(1.,.64,.35)+.16*lit);
  if(k!=8.&&p.y>-.05)result*=.72+.28*smoothstep(0.,.32,p.y);
  result*=.21+.79*occlusion;
@@ -185,7 +204,7 @@ function sky() {
  vec2 co=r.xz/(h+.15)*vec2(4.,12.);
  float fog=fb(co+vec2(t*.04,0.))*smoothstep(.03,.21,h);
  sky+=smoothstep(.44,.8,fog)*vec3(.092,.085,.14);
- float moon=length(r-normalize(vec3(-.21,.282,1.)));
+ float moon=length(r-normalize(vec3(-.21,.282,${document.body?.dataset.fair ? '-1.' : '1.'})));
  sky+=vec3(.47,.462,.411)*(.39*exp(-moon*7.)+.52*exp(-moon*34.)) + vec3(.49,.415,.277)*(.59+.49*fb(r.xy*153.))*(1.-smoothstep(.032,.034,moon));
  gl_FragColor=vec4(sky,1.);
  }`,
@@ -230,7 +249,7 @@ function particles() {
  void main(){
  vec3 pt=position;type=settings.y;float phase=fract(t*.55+settings.z);
  float r=settings.x;
- float a=.34;
+ float a=.25;
  if(type==1.){
  pt.y+=phase*.8*r;pt.x+=.11*phase*sin(phase*8.+t);pt.z+=.08*cos(t*2.+settings.z*18.);
  r*=.18+phase*.63;a=.22*(1.-phase);
@@ -252,7 +271,7 @@ function particles() {
   return size
 }
 // 从水下镜像视点再绘一次近岸景物，以扰动投影表现波光。
-export function setup(renderer, camera) {
+export function setup(renderer, camera, festival = false) {
   lightMap()
   sky()
   const size = particles(),
@@ -260,7 +279,7 @@ export function setup(renderer, camera) {
     rt = new T.WebGLRenderTarget(640, 360)
   const proj = new T.Matrix4(),
     water = new T.Mesh(
-      new T.PlaneGeometry(260, 24),
+      new T.PlaneGeometry(festival ? 14 : 260, festival ? 8 : 24),
       new T.ShaderMaterial({
         uniforms: {
           ...common,
@@ -278,16 +297,17 @@ export function setup(renderer, camera) {
  vec2 uv=rp.xy/rp.w*.5+.5;
  float w=fb(q+vec2(-t,t*.59))-.5;
  float u=fb(q*1.75+vec2(t,-t))-.5;
- float wave=w*.14+u*.09;
+ float wave=w*.091+u*.059;
  vec3 lit=texture2D(reflected,clamp(uv+vec2(u*.022,wave*.88),.002,.998)).rgb;
- vec3 river=vec3(.021,.078,.118)+wave*1.3+lit*vec3(.74,.77,.8);
+ vec3 river=vec3(.017,.052,.098)+wave*1.08+lit*vec3(.84,.85,.88);
+ river+=smoothstep(.5,.93,lit.r+wave*2.)*vec3(.51,.245,.082)*(.42+.58*fb(q*3.+t));
  river+=vec3(.43,.44,.56)*smoothstep(.048,.085,wave);
- river+=vec3(1.,.47,.14)*smoothstep(.45,.85,lit.r)*.42;gl_FragColor=vec4(mist(river,length(wp-cameraPosition)*.67,vec3(0.)),1.);
+ river+=vec3(1.,.47,.14)*smoothstep(.45,.85,lit.r)*.18;river=river/(1.+.79*river.r);gl_FragColor=vec4(mist(river,length(wp-cameraPosition)*.67,vec3(0.)),1.);
  }`,
       }),
     )
   water.rotation.x = -Math.PI / 2
-  water.position.y = scale.water
+  water.position.y = festival ? 0.14 : scale.water
   scene.add(water)
   let last = -1,
     level = 1
@@ -325,7 +345,7 @@ export function setup(renderer, camera) {
         last = elapsed
         water.visible = false
         mirror.copy(camera)
-        mirror.position.y = 2 * scale.water - pos.y
+        mirror.position.y = 2 * water.position.y - pos.y
         mirror.rotation.x = -camera.rotation.x
         mirror.updateMatrixWorld()
         proj.multiplyMatrices(

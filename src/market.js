@@ -21,7 +21,6 @@ import {
   script,
   lantern,
   pole,
-  shade,
   shop,
   timber,
   dark,
@@ -32,6 +31,7 @@ import { free } from './walk.js'
 import { actors, basket, person } from './people.js'
 import { river, tree } from './river.js'
 import { surface } from './render.js'
+import { bowl, pot, dumplings, stand } from './kitchen.js'
 const foods = [
   [
     '水飯',
@@ -74,44 +74,6 @@ const foods = [
 const clay = 0x704531,
   celadon = 0xbad7c9,
   steel = 0x3e4248
-function bowl(x, y, z, f) {
-  const glaze = pick([celadon, 0xede3cd, 0xa7bdab])
-  cyl(x, y + 0.003, z, 0.057, 0.006, 0x825231, 0.057, 10)
-  lathe(
-    x,
-    y,
-    z,
-    [
-      [0.04, 0],
-      [0.05, 0.016],
-      [0.088, 0.055],
-      [0.106, 0.099],
-      [0.098, 0.098],
-      [0.075, 0.055],
-      [0.023, 0.018],
-    ],
-    glaze,
-  )
-  ring(x, y + 0.096, z, 0.099, 0.004, 0x7c8267)
-  cyl(x, y + 0.078, z, 0.091, 0.005, f === 8 ? 0xcb9245 : 0xe2c99e)
-  if (f !== 8)
-    for (let j = 0; j < (f === 7 ? 11 : 27); j++) {
-      const a = j * 2.4,
-        r = Math.sqrt(j) * (f === 7 ? 0.021 : 0.015)
-      ball(
-        x + Math.cos(a) * r,
-        y + 0.086,
-        z + Math.sin(a) * r,
-        f === 7 ? 0.018 : 0.008,
-        f === 7 ? 0.017 : 0.01,
-        f === 7 ? 0.018 : 0.014,
-        f === 7 ? 0xfff4df : pick([0xffe3af, 0xffebcc, 0xa3ab55]),
-        2,
-        null,
-        6,
-      )
-    }
-}
 function jar(x, y, z, col = clay) {
   cyl(x, y + 0.004, z, 0.105, 0.008, 0x573b27, 0.105, 10)
   lathe(
@@ -132,107 +94,10 @@ function jar(x, y, z, col = clay) {
       [0.05, 0.352],
     ],
     col,
-    2,
+    13,
   )
   ring(x, y + 0.263, z, 0.142, 0.009, brass)
   cyl(x, y + 0.4, z, 0.049, 0.064, timber)
-}
-function pot(x, z, f) {
-  const y = 0.863
-  cyl(x, y, z, 0.282, 0.006, 0x472d1b, 0.282, 10)
-  cyl(x, y + 0.104, z, 0.271, 0.202, 0x554237, 0.256, 1)
-  ring(x, y + 0.187, z, 0.257, 0.016, steel)
-  ring(x, y + 0.028, z, 0.272, 0.012, steel)
-  box(x, y + 0.098, z + 0.266, 0.209, 0.138, 0.04, 0x1e0c0a)
-  for (let j = 0; j < 6; j++)
-    cyl(
-      x - 0.071 + j * 0.028,
-      y + 0.081,
-      z + 0.296,
-      0.021,
-      0.062 + 0.052 * Math.sin(j * 0.71),
-      j % 2 ? 0xff6722 : 0xffb343,
-      0.004,
-      3,
-      6,
-    )
-  for (let i of [-1, 1])
-    beam(
-      [x + 0.027 * i, y + 0.042, z + 0.276],
-      [x + 0.049 * i, y + 0.027, z + 0.356],
-      0.022,
-      0.02,
-      dark,
-      0,
-      true,
-    )
-  light(x, 1, z + 0.343, 0.33, 0.29)
-  lathe(
-    x,
-    y + 0.183,
-    z,
-    [
-      [0.117, 0],
-      [0.244, 0.065],
-      [0.29, 0.186],
-      [0.298, 0.207],
-      [0.266, 0.222],
-      [0.25, 0.168],
-    ],
-    steel,
-  )
-  for (let s of [-1, 1])
-    box(x + 0.315 * s, y + 0.343, z, 0.112, 0.037, 0.09, steel)
-  cyl(x, y + 0.356, z, 0.255, 0.019, f === 1 ? 0x984522 : 0xe4cfa5)
-  for (let i = 0; i < (f === 1 ? 31 : 72); i++) {
-    const a = i * 2.4,
-      r = Math.sqrt(i) * (f === 1 ? 0.039 : 0.027)
-    ball(
-      x + Math.cos(a) * r,
-      y + 0.371,
-      z + Math.sin(a) * r,
-      f === 1 ? 0.043 : 0.017,
-      0.013,
-      f === 1 ? 0.035 : 0.009,
-      f === 1
-        ? pick([0x88391d, 0xa5491c, 0xe2a456])
-        : pick([0xebdabb, 0xf0e5cf, 0x849244]),
-      2,
-      null,
-      7,
-    )
-  }
-  vapor(x, y + 0.391, z, 1.25)
-  vapor(x - 0.105, y + 0.391, z - 0.03, 0.72)
-}
-function dumplings(x, z) {
-  const y = 0.863
-  for (let j = 0; j < 3; j++) {
-    cyl(x, y + 0.055 + j * 0.11, z, 0.255, 0.102, 0xdb9658)
-    ring(x, y + 0.115 + j * 0.11, z, 0.25, 0.013, timber)
-  }
-  cyl(x, y + 0.333, z, 0.241, 0.009, timber)
-  for (let i = 0; i < 8; i++) {
-    const a = (i * 2 * pi) / 7,
-      r = i === 7 ? 0 : 0.16
-    const u = x + Math.cos(a) * r,
-      v = z + Math.sin(a) * r
-    ball(u, y + 0.372, v, 0.064, 0.048, 0.062, 0xffdda1)
-    for (let j = 0; j < 5; j++)
-      ball(
-        u + Math.cos(j * 1.257) * 0.026,
-        y + 0.405,
-        v + Math.sin(j * 1.257) * 0.026,
-        0.021,
-        0.018,
-        0.019,
-        0xffefc6,
-        2,
-        null,
-        7,
-      )
-  }
-  vapor(x, y + 0.423, z, 0.97)
 }
 function plate(x, z, f) {
   const y = 0.862
@@ -318,36 +183,7 @@ function stall(x, z, side, f, canopy = true, customer = true) {
     )
     shadow(0, -0.19, 2.3, 1.45, 0.97)
     obstacle(0, -0.36, 2.62, 1.6)
-    for (let j = -2; j <= 2; j++)
-      box(
-        0,
-        0.818,
-        j * 0.157,
-        2.61,
-        0.083,
-        0.151,
-        pick([0xba7a48, 0x98582c, 0xac6838]),
-      )
-    box(0, 0.642, 0, 2.4, 0.234, 0.68, timber)
-    for (let s of [-1, 1]) {
-      for (let k of [-1, 1])
-        box(s * 1.139, 0.417, k * 0.291, 0.107, 0.834, 0.103, dark)
-      box(s * 1.22, 1.238, -0.64, 0.074, 2.476, 0.085, timber)
-      beam([s * 1.22, 2.42, -0.94], [s * 1.22, 2.36, 0.65], 0.061, 0.08, timber)
-      beam([s * 1.22, 1.833, -0.64], [s * 1.22, 2.38, 0.27], 0.061, 0.06, dark)
-    }
-    box(0, 2.328, 0.447, 2.72, 0.081, 0.086, dark)
-    if (canopy) {
-      shade(0, 2.68, -1.16, 2.91, 1.89, color)
-      for (let j = -2; j <= 2; j++)
-        beam(
-          [j * 0.642, 2.672, -1.16],
-          [j * 0.642, 2.479, 0.72],
-          0.033,
-          0.048,
-          0xa57344,
-        )
-    }
+    stand(f, color, canopy)
     lantern(-0.909, 1.935, 0.305, 0.169, f % 3, 1.07)
     script(
       title,
@@ -362,7 +198,7 @@ function stall(x, z, side, f, canopy = true, customer = true) {
     )
     box(0.96, 2.308, 0.41, 0.508, 0.047, 0.049, dark)
     oil(-1.091, 0.861, 0.186)
-    if (f === 0 || f === 1) pot(0.141, 0, f)
+    if (f === 0 || f === 1) pot(-0.23, 0, f)
     if (f === 0 || f === 3 || f === 8) {
       cyl(-0.814, 0.945, -0.135, 0.067, 0.164, timber, 0.072)
       for (let j = 0; j < 13; j++) {
@@ -378,8 +214,8 @@ function stall(x, z, side, f, canopy = true, customer = true) {
       }
     }
     if (f === 3) {
-      dumplings(0.162, 0)
-      dumplings(-0.54, -0.035)
+      dumplings(0.162, 0, 4)
+      dumplings(-0.455, 0.066, 2)
     }
     if (f === 2 || f === 4) {
       box(-0.146, 2.045, -0.265, 1.32, 0.052, 0.057, timber)
@@ -402,7 +238,7 @@ function stall(x, z, side, f, canopy = true, customer = true) {
       plate(0.25, 0.02, f)
     }
     if (f === 6 || f === 1 || f === 2 || f === 4) {
-      plate(-0.556, 0, f)
+      plate(f === 1 ? 0.39 : -0.556, 0, f)
       if (f === 6) plate(0.195, 0, f)
       box(0.842, 0.903, 0, 0.51, 0.079, 0.52, 0xe4b076)
       if (f !== 6)
@@ -432,7 +268,7 @@ function stall(x, z, side, f, canopy = true, customer = true) {
       }
     } else if (f !== 3) {
       for (let j = -3; j <= 3; j++) {
-        if (f === 0 && j >= -1 && j <= 1) continue
+        if (f === 0 && j > -3 && j < 2) continue
         bowl(j * 0.277, 0.86, 0.206, f)
       }
       jar(0.776, 0.86, -0.119, f === 8 ? celadon : clay)
@@ -441,25 +277,91 @@ function stall(x, z, side, f, canopy = true, customer = true) {
         jar(-0.806, 0.86, -0.148, celadon)
       }
     } else jar(0.914, 0.861, 0)
-    basket(-1.51, 0.01, -0.21, 0.236, 0.39)
-    obstacle(-1.51, -0.21, 0.47, 0.47)
-    for (let j = 0; j < 13; j++)
-      ball(
-        -1.51 + rand(-0.144, 0.144),
-        rand(0.379, 0.438),
-        -0.21 + rand(-0.138, 0.138),
-        0.068,
-        0.06,
-        0.068,
-        pick([0x89a349, 0xeaa74c, 0xe4c48a]),
-      )
-    person(
-      f === 6 ? 0.702 : -0.18,
-      -0.65,
+    if (f === 1 || f === 2 || f === 4 || f === 6) {
+      for (let j = 0; j < 3; j++) {
+        jar(-1.502, 0.004, -0.521 + 0.298 * j, j === 0 ? celadon : clay)
+        shadow(-1.501, -0.521 + 0.298 * j, 0.414, 0.428)
+      }
+      obstacle(-1.498, -0.196, 0.362, 0.999)
+    } else {
+      basket(-1.51, 0.01, -0.21, 0.236, 0.39)
+      obstacle(-1.51, -0.21, 0.47, 0.47)
+      for (let j = 0; j < 13; j++)
+        ball(
+          -1.51 + rand(-0.144, 0.144),
+          rand(0.379, 0.438),
+          -0.21 + rand(-0.138, 0.138),
+          0.068,
+          0.06,
+          0.068,
+          pick([0x89a349, 0xeaa74c, 0xe4c48a]),
+        )
+    }
+    const offset = z === 20 ? 0 : z % 13
+    const id = [0, 2, 1, 5, 8, 9, 6, 3, 4, 10][f]
+    const seller = person(
+      f === 6 ? 0.681 : 0,
+      -0.585,
       0,
-      f === 0 || f === 1 ? 'serve' : f === 6 ? 'chop' : 'buy',
+      f === 0 && z === 20
+        ? 'rice'
+        : f < 2
+          ? 'serve'
+          : f === 6
+            ? 'chop'
+            : 'vendor',
+      null,
+      { id, offset },
     )
-    if (customer) person(-0.891, 1.026, pi - 0.281, 'buy')
+    if (z === 20) {
+      // 以同一世界交接点分别反解两人的手。接碗后向南转身，移到案旁。
+      const buyer = person(0.689, 0.722, -2.71, 'receive', null, {
+        id: 3,
+        target: [0, 0.707],
+      })
+      let clock = 0
+      buyer.choreography = (a, t, dt, p) => {
+        const f = (clock + dt) % 14,
+          u = Math.min(
+            1,
+            Math.max(0, (f - 6) / 2.6),
+            Math.max(0, (13.6 - f) / 2.5),
+          )
+        const z = 20.689 + u * 1.96,
+          x = 2.968 - 0.22 * Math.sin(u * Math.PI)
+        const d = Math.hypot(x - a.root.position.x, z - a.root.position.z)
+        if (
+          d > 0 &&
+          Math.hypot(p.x - x, p.z - z) < 0.51 &&
+          Math.hypot(p.x - x, p.z - z) <
+            Math.hypot(p.x - a.root.position.x, p.z - a.root.position.z)
+        ) {
+          a.speed = 0
+          return
+        }
+        clock += dt
+        seller.trade = a.trade = clock
+        a.steps += Math.min(d, 0.083) / 0.48
+        a.speed = dt ? d / dt : 0
+        a.root.position.set(x, 0, z)
+        const ramp = (n) => Math.max(0, Math.min(1, n))
+        a.root.rotation.y =
+          a.angle +
+          (-2 * Math.PI - a.angle) * ramp(f - 5.54) +
+          Math.PI * ramp(f - 10.1) +
+          (Math.PI + a.angle) * ramp((f - 13.1) * 1.17)
+      }
+    }
+    if (customer) {
+      const approach = x - side * 0.956
+      const route = [
+        [approach, z - side * 0.815, 3.57, (side * pi) / 2],
+        [side * 2.279, z + side * 1.44],
+        [side * 1.796, z + side * 4.178, 1.62],
+        [side * 1.57, z - side * 2.484],
+      ]
+      person(-0.926, 0.918, pi - 0.281, 'walk', route, { pace: 0.816 })
+    }
   })
 }
 function table(x, z) {
@@ -536,8 +438,13 @@ export function market() {
       )
       if (i % 4 === 0) finish(surface)
       if (i > 0 && i % 3 !== 1) {
-        person(s * 7.64, z + 0.11, (-s * pi) / 2, 'stand')
+        person(s * 7.44, z + 0.11, (-s * pi) / 2, 'greet')
         person(s * 6.52, z - 0.49, (s * pi) / 2, 'buy')
+      }
+      if (i === 0 || i === 1 || i === 3 || i === 6 || i === 8) {
+        person(s * 9.96, z + 0.834, -s * 1.863, 'greet', null, {
+          id: (i + 3) % 8,
+        })
       }
       if (i % 4 === 1) {
         table(s * 11.78, z)
@@ -693,47 +600,93 @@ export function market() {
     stall(x, z, Math.sign(x), f, rand() > 0.22, z !== 20)
     finish(surface)
   }
-  for (let j = 0; j < 10; j++) {
-    person(-1.36, rand(1, 9) + j * 13, 0, j % 3 === 1 ? 'carry' : 'walk', [
-      j * 13 - 0.4,
-      j * 13 + 11.4,
-    ])
-    person(1.33, rand(1, 8) + j * 13, pi, j % 4 === 2 ? 'carry' : 'walk', [
-      j * 13,
-      j * 13 + 11,
-    ])
-  }
-  for (let x of [-5.4, 4.68]) {
-    person(x, -7, 0, 'walk', [-11.4, 14.9])
-    person(x + 1.07, -4.8, pi, 'carry', [-11, 14.9])
+  // 错开过桥的起点、方向、路程与速度。为中线保留约一米净宽。
+  const busy = (x, z, r = 0.79) =>
+    actors.some((a) => Math.hypot(x - a.center[0], z - a.center[1]) < r)
+  function commuter(x, z, dir, start, end, job = 'walk', lamp = false) {
+    if (busy(x, z, job === 'carry' ? 1.55 : 0.89) || !free(x, z)) return
+    const points = [
+      [x + rand(-0.34, 0.34), end, rand(0.32, 1.28)],
+      [x - rand(-0.24, 0.28), start, rand(0.15, 1.4)],
+    ]
+    person(x, z, dir > 0 ? 0 : pi, job, dir > 0 ? points : points.reverse(), {
+      lamp,
+      pace: job === 'carry' ? 0.85 : rand(0.78, 1.32),
+    })
   }
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 7; i++) {
-      const x = rand(8.5, 29) * s,
-        z = rand(13.13, 15.95) * (i % 2 ? 1 : -1)
-      const occupied = actors.map((a) => a.center)
-      let place = x
-      for (let k = 0; k < 28; k++) {
-        place = s * (10 + ((Math.abs(x) - 10 + k * 1.13 + 20) % 20))
-        if (
-          free(place, z) &&
-          occupied.every(([u, v]) => Math.hypot(u - place, v - z) > 0.84)
+    for (let i = 0; i < 6; i++) {
+      const x = s * (1.16 + i * 1.026)
+      for (let k = 0; k < 4; k++)
+        commuter(
+          x,
+          -9 + k * 6.44 + rand(-1, 3),
+          i % 2 ? s : -s,
+          -14 + rand(0, 3),
+          i < 1 ? rand(21, 32) : rand(13, 15.8),
+          i === 4 && k === 2 ? 'carry' : 'walk',
+          (k + i) % 4 === 0,
         )
-          break
-      }
-      person(place, z, rand(-2.2, 2.2))
     }
-    for (const z of [26, 34, 44, 54, 66, 77, 89, 103, 111, 126]) {
-      const x = s * rand(2.64, 3.08)
-      if (!sites.some(([u, v]) => Math.abs(v - z) < 2.4 && Math.sign(u) === s))
-        person(x, z, -s * 1.23)
+    for (let i = 0; i < 22; i++)
+      commuter(
+        s * rand(0.99, 1.72),
+        18 + i * 5.12 + rand(0, 1.87),
+        i % 4 === 1 ? s : -s,
+        Math.max(-10, i * 5 + 6),
+        Math.min(131, i * 5 + 33),
+        'walk',
+        i % 6 === 0,
+      )
+    for (const z of [43, 95]) {
+      person(
+        s * 19,
+        z + 0.782,
+        (-s * pi) / 2,
+        'carry',
+        [
+          [s * 5.53, z + 0.782, 0.8],
+          [s * 30, z + 0.782, 1],
+        ],
+        { pace: 0.86 },
+      )
+      person(s * 14, z - 0.78, (s * pi) / 2, 'walk', [
+        [s * 27, z - 0.78, 0.6],
+        [s * 7, z - 0.78, 0.4],
+      ])
+    }
+    for (const z of [18.7, 23.6, 32.3, 39, 47.2, 60.6, 68.2, 78.3, 92.1, 112]) {
+      const x = 6.12 * s
+      if (
+        !busy(x, z) &&
+        !busy(x + 0.77 * s, z + 0.44) &&
+        free(x, z) &&
+        free(x + 0.77 * s, z + 0.44)
+      ) {
+        person(x, z, s * 1.06, 'chat')
+        person(x + s * 0.77, z + 0.44, -s * 1.95, 'chat')
+      }
+    }
+    for (const z of [14.45, -14.68]) {
+      for (const x of [11.99, 16.52, 22.93])
+        if (!busy(x * s, z))
+          person(x * s, z, (s * pi) / 2, 'walk', [
+            [30 * s, z],
+            [10 * s, z],
+          ])
     }
   }
-  person(7.54, 10.3, 1.38)
-  person(-7.78, 3, -1.267)
-  person(3.36, 9.42, -0.17, 'buy')
-  person(3.03, 10.34, pi - 0.32, 'stand')
-  person(-3.72, 15.77, 0.118, 'buy')
-  person(-3.3, 16.59, pi, 'buy')
+  for (const [x, z] of [
+    [7.45, 8.77],
+    [-7.53, 6.54],
+    [4.52, 12.72],
+    [-4.35, 15.6],
+    [-2.98, 19.23],
+  ]) {
+    if (!busy(x, z) && !busy(x - 0.67, z + 0.672)) {
+      person(x, z, -0.98, 'chat')
+      person(x - 0.67, z + 0.672, 2.38, 'chat')
+    }
+  }
   finish(surface)
 }

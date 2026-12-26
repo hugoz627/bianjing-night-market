@@ -1,5 +1,8 @@
 import {
   canvas,
+  patch,
+  ring,
+  lathe,
   texture,
   box,
   ball,
@@ -121,7 +124,31 @@ function rail(length) {
     box(x, 0.47, 0, 0.238, 0.94, 0.23, stone, 1)
     box(x, 0.91, 0, 0.277, 0.092, 0.268, 0xc3b9a8, 1)
     cyl(x, 1.02, 0, 0.118, 0.165, 0xaba69c, 0.08, 1, 8)
-    ball(x, 1.13, 0, 0.092, 0.078, 0.092, stone, 1)
+    lathe(
+      x,
+      1.019,
+      0,
+      [
+        [0.076, 0],
+        [0.104, 0.055],
+        [0.082, 0.086],
+        [0.102, 0.107],
+        [0.067, 0.147],
+        [0.021, 0.166],
+        [0, 0.169],
+      ],
+      stone,
+      1,
+    )
+    fine(() => {
+      for (let j = 0; j < 9; j++)
+        at(x, 1.108, 0, (2 * pi * j) / 9, () =>
+          ball(0, 0, 0.083, 0.031, 0.064, 0.026, 0xb5b3ac, 1, [0.28, 0, 0], 7),
+        )
+      for (let y of [0.192, 0.254, 0.781, 1.044])
+        ring(x, y, 0, y > 1 ? 0.107 : 0.143, 0.009, 0x98948c, 1)
+    })
+    shadow(x, 0, 0.48, 0.41)
     if (j < count) {
       box(x + l / 2, 0.12, 0, l, 0.24, 0.26, stone, 1)
       box(x + l / 2, 0.49, 0, l - 0.13, 0.47, 0.107, 0x93938d, 1)
@@ -139,17 +166,27 @@ function rail(length) {
             1,
           )
           for (let m = -2; m <= 2; m++)
-            ball(
-              x + l / 2 + m * 0.233,
+            at(
+              x + l / 2 + m * 0.228,
               0.49,
-              side * 0.076,
-              0.157,
-              0.073,
-              0.032,
-              stone,
-              1,
-              [0, 0, m * 0.21],
-              6,
+              0.095 * side,
+              side > 0 ? 0 : pi,
+              () => {
+                for (let n = -2; n <= 2; n++)
+                  ball(
+                    0.035 * n,
+                    0,
+                    0.008,
+                    0.024,
+                    0.101 - 0.013 * Math.abs(n),
+                    0.026,
+                    0xa5a5a1,
+                    1,
+                    [0, 0, -n * 0.36],
+                    7,
+                  )
+                ball(0, -0.058, 0.031, 0.05, 0.028, 0.021, 0xc1baa7, 1)
+              },
             )
         })
     }
@@ -166,14 +203,26 @@ export function river() {
       const l = bridge + (wall * n) / 3,
         r = l + wall / 3,
         z = side * (bank - 0.046)
-      quad(
-        [l, 0, z],
-        [r, 0, z],
-        [r, -scale.relief, z],
-        [l, -scale.relief, z],
-        0xffffff,
-        1,
-        relief,
+      // 灰度取样改变实际进深，阴刻、阳刻在侧光下产生不同的法线。
+      const c = canvas(256, 120)
+      c.drawImage(relief.image, 0, 0, 256, 120)
+      const gray = c.getImageData(0, 0, 256, 120).data
+      at(l, 0, z, 0, () =>
+        patch(
+          255,
+          119,
+          (u, v, i, j) => {
+            const h = (gray[((119 - j) * 256 + i) * 4] - 118) / 110
+            return [
+              (r - l) * u,
+              (v - 1) * scale.relief,
+              -side * (0.026 + 0.085 * h),
+            ]
+          },
+          0xedebe6,
+          1,
+          relief,
+        ),
       )
       for (let j = 0; j < 16; j++)
         box(

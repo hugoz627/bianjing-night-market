@@ -9,7 +9,9 @@
     "check:browser": "node checks/browser.mjs",
     "check:trip": "node checks/browser.mjs --trip",
     "check:model": "node checks/audit.mjs",
-    "capture": "node checks/capture.mjs"
+    "capture": "node checks/tour.mjs --capture",
+    "check:crowd": "node checks/crowd.mjs",
+    "check:tour": "node checks/tour.mjs"
   },
   "dependencies": {
     "three": "https://registry.npmjs.org/three/-/three-0.186.1.tgz"
