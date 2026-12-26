@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>汴京双夜 · 实机对照与动作序列</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 3vh 3vw 8vh;
+      background: #101621;
+      color: #f4e5cf;
+      font:
+        15px/1.7 system-ui,
+        sans-serif;
+      max-width: 1560px;
+    }
+    h1,
+    h2 {
+      font-family: 'Songti SC', serif;
+      letter-spacing: 0.07em;
+      margin: 1.15em 0 0.3em;
+    }
+    h1 {
+      font-size: clamp(25px, 3vw, 42px);
+      margin-top: 0.3em;
+    }
+    a,
+    button,
+    small {
+      color: #fed290;
+    }
+    nav {
+      display: flex;
+      gap: 1.3em;
+      flex-wrap: wrap;
+    }
+    p,
+    figcaption {
+      color: #c6c6c5;
+      margin: 0.5rem 0 1rem;
+    }
+    figure {
+      margin: 0;
+    }
+    img {
+      max-width: 100%;
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #1c2330;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1vw;
+    }
+    #compare {
+      grid-template-columns: 1fr 1fr;
+    }
+    button {
+      font: inherit;
+      padding: 0.28em 1em;
+      border: 1px solid #ca985a;
+      background: #201b1b;
+      cursor: pointer;
+    }
+    .viewer {
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      gap: 1.7vw;
+    }
+    .sequence {
+      display: grid;
+      align-content: start;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6vw;
+    }
+    .sequence button {
+      padding: 0;
+      border: 2px solid transparent;
+      font-size: 12px;
+      background: none;
+    }
+    .sequence [aria-current='true'] {
+      border-color: #edbb75;
+    }
+    @media (max-width: 760px) {
+      .viewer {
+        display: block;
+      }
+      .sequence {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <body>
+    <small>汴京　/　浏览器离线实录</small>
+    <h1>两夜汴京，近看市井</h1>
+    <nav>
+      <a href="../index.html">走进州桥</a
+      ><a href="../lantern.html">赴上元灯会</a><a href="#compare">同镜对照</a
+      ><a href="#bridge">桥上人流</a><a href="#rice">水饭交接</a
+      ><a href="#customer">摊旁让位</a><a href="#show">乐棚百戏</a>
+    </nav>
+    <p>
+      截图来自断网 Chrome 文件直开，桌面视口 1440 ×
+      900，均衡画质。点图看原尺寸。动作序列取自连续运行的页面，标注从该组开始取样算起的秒数，帧间未插值。
+    </p>
+    <h2>同视距对照</h2>
+    <div class="grid" id="compare"></div>
+    <h2>走到案前</h2>
+    <div class="grid" id="market"></div>
+    <h2>十六夜游相国寺</h2>
+    <div class="grid" id="festival"></div>
+    <h2>竖屏模拟 · 393 × 852</h2>
+    <div class="grid" id="mobile"></div>
+    <script>
+      function frame(src, title) {
+        return (
+          '<figure><a href="' +
+          src +
+          '"><img src="' +
+          src +
+          '" alt="' +
+          title +
+          '"></a><figcaption>' +
+          title +
+          '</figcaption></figure>'
+        )
+      }
+      for (const [file, title] of [
+        ['bridge', '州桥东栏'],
+        ['street', '桥南当街'],
+        ['rice', '水饭摊前'],
+      ]) {
+        document.getElementById('compare').innerHTML +=
+          frame('baseline/' + file + '.jpg', '9c5affd　/　' + title) +
+          frame('images/' + file + '.jpg', '升级后　/　' + title)
+      }
+      for (const [id, items] of Object.entries({
+        mobile: {
+          portrait: '州桥开场',
+          'portrait-stall': '水饭摊前',
+          'lantern-mobile': '山门前',
+        },
+        market: {
+          exchange: '掌勺与交领',
+          fire: '汤面、釉碗与炭火',
+          steamer: '笼屉与包子',
+          cake: '肉饼案',
+          host: '店前招呼',
+          doors: '车家门扇',
+          quay: '灯下回望',
+          relief: '北岸石刻',
+          tavern: '酒店欢门',
+        },
+        festival: {
+          gate: '寺前灯市',
+          spinner: '街头打旋罗',
+          eaves: '檐下抬头',
+          stage: '乐棚与看客',
+          juggler: '近看抛彩',
+          'stage-side': '乐棚侧面',
+          terrace: '登阶回望',
+          pagoda: '塔院',
+          gallery: '灯廊',
+          silk: '绢面梅枝',
+          dark: '东廊点灯前',
+          poem: '点亮诗牌',
+          'pond-wide': '资圣阁前',
+          lotus: '送灯入水',
+        },
+      }))
+        document.getElementById(id).innerHTML = Object.entries(items)
+          .map(([name, title]) => frame('images/' + name + '.jpg', title))
+          .join('')
+      for (const [id, title, times] of [
+        ['bridge', '过桥与让行', [0, 1300, 2600, 3900, 5200]],
+        [
+          'rice',
+          '舀饭、交接、离开与归位',
+          [0, 920, 1530, 2500, 4100, 4860, 6070, 8310, 10900, 13000],
+        ],
+        [
+          'customer',
+          '客人接碗、让位与进食',
+          [0, 1800, 3400, 4500, 5600, 6800, 7900, 9450, 11300, 12800],
+        ],
+        [
+          'show',
+          '揖礼、抛彩、喝彩与收势',
+          [
+            0, 800, 1900, 3100, 4880, 6430, 8200, 9900, 11430, 12700, 13890,
+            15060, 16290, 17900,
+          ],
+        ],
+      ]) {
+        const section = document.createElement('section')
+        section.id = id
+        section.innerHTML =
+          '<h2>' +
+          title +
+          '</h2><div class="viewer"><div class="current"></div><div class="sequence"></div></div><button>播放序列</button>'
+        document.body.append(section)
+        const tiles = section.querySelector('.sequence'),
+          toggle = section.lastChild
+        const paths = times.map((t) => 'motion/' + id + '-' + t + '.jpg')
+        let handle,
+          index = 0
+        function select(i) {
+          index = i
+          section.querySelector('.current').innerHTML = frame(
+            paths[i],
+            title + '　/　' + times[i] / 1000 + ' 秒',
+          )
+          Array.from(tiles.children).forEach((el, j) =>
+            el.setAttribute('aria-current', i === j),
+          )
+        }
+        function pause() {
+          clearTimeout(handle)
+          handle = null
+          toggle.textContent = '播放序列'
+        }
+        function play() {
+          toggle.textContent = '暂停'
+          if (index === times.length - 1) {
+            pause()
+            return
+          }
+          handle = setTimeout(
+            () => {
+              select(index + 1)
+              play()
+            },
+            times[index + 1] - times[index],
+          )
+        }
+        times.forEach((time, i) => {
+          const btn = document.createElement('button')
+          btn.innerHTML =
+            '<img alt="" src="' + paths[i] + '">' + time / 1000 + ' s'
+          btn.onclick = () => {
+            pause()
+            select(i)
+          }
+          tiles.append(btn)
+        })
+        toggle.onclick = () => {
+          if (handle) pause()
+          else {
+            if (index === times.length - 1) select(0)
+            play()
+          }
+        }
+        select(0)
+      }
+    </script>
+  </body>
+</html>
