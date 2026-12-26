@@ -1,0 +1,21 @@
+{
+  "name": "bianjing-night-market",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "check:browser": "node checks/browser.mjs",
+    "check:trip": "node checks/browser.mjs --trip",
+    "check:model": "node checks/audit.mjs",
+    "capture": "node checks/capture.mjs"
+  },
+  "dependencies": {
+    "three": "https://registry.npmjs.org/three/-/three-0.186.1.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "playwright": "1.61.1"
+  }
+}

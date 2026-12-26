@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141b29">
+<title>汴京 · 州桥夜市</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#131e33;color:#fff1d7;font:15px/1.6 system-ui,sans-serif;user-select:none}#world{width:100vw;height:100dvh;touch-action:none;display:block;cursor:grab}#world:active{cursor:grabbing}
+button,select{color:inherit;font:inherit;background:#151c26bd;border:1px solid #ffdc9e59;border-radius:5px;padding:7px 14px;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(9px)}
+button:hover,button:focus-visible,select:hover{border-color:#ffdf9d;background:#473625ca}#ui{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#050a1c5e,transparent 20%,transparent 81%,#0d101973)}
+#ui button,#ui select{pointer-events:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin:24px 30px;gap:6px}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.12em;line-height:1.25;font-weight:600;margin:0;text-shadow:0 2px 8px #121314}
+h1{font-size:27px;display:flex;align-items:center}
+h1 b{font:12px/1.17 serif;display:inline-block;letter-spacing:0;box-shadow:inset 0 0 0 2px #9e3429;background:#a13623;border:1px solid #cb7052;padding:3px;margin-right:11px;color:#ffe4bd}
+#location{font-size:12px;letter-spacing:.19em;color:#f3d5a6;margin:5px 0 0 34px;text-shadow:0 1px 4px black}
+nav{display:flex;gap:7px;font-size:13px}
+footer{position:absolute;bottom:25px;left:50%;white-space:nowrap;transform:translateX(-50%);font-size:13px;text-shadow:0 1px 4px #000;letter-spacing:.055em}
+#inspect{position:absolute;left:50%;bottom:87px;transform:translateX(-50%);border-color:#edc28a;padding:9px 22px}
+dialog{color:#f6e7cc;border:1px solid #bca076;border-radius:9px;background:#161e29f5;padding:28px;width:min(520px,94vw);max-height:85dvh;box-shadow:0 13px 100px #0008;user-select:text}
+dialog::backdrop{background:#06091266}dialog h2{margin:10px 0 14px}dialog p{color:#e6e1d8;font-size:14px}a,small{color:#e6ba77}dialog button{margin:4px 4px 4px 0}
+#close{position:sticky;top:0;float:right;z-index:5}
+#status{position:fixed;inset:45% 5% auto;text-align:center;letter-spacing:.1em}
+#joystick{display:none;position:absolute;left:26px;bottom:38px;width:110px;height:110px;border-radius:50%;border:1px solid #ffecc08c;background:#18121936;pointer-events:auto;touch-action:none}
+#joystick i{position:absolute;top:33px;left:33px;width:42px;height:42px;background:#ffeac486;border:1px solid #fff5cf;border-radius:50%}
+#restore{position:fixed;right:16px;top:16px;opacity:.6;font-size:12px}
+#mobile{display:none}[hidden]{display:none!important}
+@media (pointer:coarse),(max-width:740px){
+ #joystick{display:block}#desktop{display:none}#mobile{display:block}
+ header{margin:17px 12px}nav{gap:4px}h1{font-size:18px;letter-spacing:0}h1 b{display:none}#location{font-size:10px;letter-spacing:.05em;margin-left:0}nav button{font-size:12px;padding:6px 8px}
+ footer{bottom:10px;left:auto;right:16px;transform:none;font-size:12px}#inspect{left:auto;right:16px;transform:none;bottom:66px;font-size:14px}
+}
+@media(max-width:370px){
+ header{margin:14px 8px}h1{font-size:16px}nav button{padding:6px 5px}
+}
+</style>
+<canvas id="world" aria-label="州桥夜市三维漫游"></canvas>
+<div id="status">正在点灯…</div>
+<section id="ui" hidden>
+<header><div><h1><b>夏<br>夜</b>汴京 · 州桥夜市</h1><div id="location"></div></div>
+<nav><button id="guide">导览</button><button id="research">复原说明</button><button id="reset">复位</button><button id="hide">隐藏</button></nav>
+</header>
+<div id="joystick"><i></i></div>
+<button id="inspect" hidden></button>
+<footer><span id="desktop">W A S D 行走　·　拖动转向　·　E 看摊　·　R 回桥　·　H 隐藏</span><span id="mobile">左侧行走　·　滑动转向</span></footer>
+</section>
+<button id="restore" hidden>显示</button>
+<dialog id="panel"><button id="close">返回漫游</button><article></article></dialog>
+<template id="notes">
+<small>汴京　/　北宋末夏夜</small><h2>复原说明</h2>
+<p>1 个世界单位等于 1 米。直行从南桥头到街段南界 120 米，平路约 83 秒。此处只取桥南一段，不含朱雀门、龙津桥。方位以桥心为原点，东为 x 正，南为 z 正。</p>
+<p><b>文献所见</b>　<a href="https://zh.wikisource.org/zh-hant/東京夢華錄/卷一" target="_blank" rel="noopener noreferrer">《东京梦华录》卷一</a>记载低平石梁、青石栏、密柱与桥北双阙。<a href="https://zh.wikisource.org/zh-hant/東京夢華錄/卷二" target="_blank" rel="noopener noreferrer">卷二</a>记载当街水饭、爊肉和干脯。过桥后沿街东一侧向南依次有车家炭、张家酒店、王楼、李家香铺、曹婆婆肉饼和李四分茶。各铺间距不详，冰食和梅红匣儿移到本段南部举例，摊位均为推定。</p>
+<p><b>考古实测</b>　<a href="https://www.gulou.gov.cn/kfsglqwz/c00173/pc/content/content_1889528367726137344.html" target="_blank" rel="noopener noreferrer">东侧北岸石壁</a>已揭露 21.2 米，通高 5.3 米，上部 16 层雕带高 3.3 米。按<a href="https://m.hnzx.gov.cn/2023/02-13/4314183.html" target="_blank" rel="noopener noreferrer">独角奔兽、双鹤与云气的描述</a>重绘三组，未补原长。南壁类比北壁。<a href="https://ytsc.rootinhenan.gov.cn/sitesources/ytsc/page_pc/hnyw/articlede577cd6001b424d9d9a7233b106c714.html" target="_blank" rel="noopener noreferrer">出土单孔拱桥属明代</a>。</p>
+<p><b>同代类比</b>　<a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noopener noreferrer">张择端《清明上河图》</a>只作临街铺面、幌子、衣帽和舟担参照，与州桥夏夜的地点、时令不同。</p>
+<p><b>设计推定</b>　桥长 24、宽 18，岸路宽 5，石壁露水面 3.55 米。街宽 18，底层檐约 3.2、门约 2.5、窗台 0.9、摊案 0.86 米。成人模型连冠帽约 1.64 至 1.84 米，眼高 1.60 米，步速每秒 1.45 米。导览显示坐标与步行里程。尺度统一，建筑、人物与光色是艺术推演。点参考链接才会联网。</p>
+</template>
+<!--runtime-->
+</html>
